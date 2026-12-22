@@ -230,6 +230,80 @@ def _cmd_quality(args) -> int:
     return 0
 
 
+def _cmd_minimize(args) -> int:
+    from govkit import minimize
+
+    table, md = _source_table(args)
+    m = minimize.review(table.frame, md, label=table.label)
+    paths = minimize.write(m, args.out)
+    held = [f for f in m.fields if f.personal_information]
+    print(f"{m.title}: {len(held)} of {len(m.fields)} fields hold personal information; "
+          f"{len(m.without_purpose)} have no recorded purpose")  # fmt: skip
+    for f in m.without_purpose:
+        print(f"  no purpose: {f.field} ({f.personal_information})")
+    if m.unique_on_quasi is not None:
+        print(f"  {', '.join(m.quasi_identifiers)} single out "
+              f"{m.unique_on_quasi * 100:.1f}% of records")  # fmt: skip
+    print("Reports: " + ", ".join(str(p) for p in paths))
+    return 0
+
+
+def _cmd_deidentify(args) -> int:
+    from govkit import deid
+
+    table, md = _source_table(args)
+    plan_path = Path(args.plan) if args.plan else None
+    if plan_path is None:
+        if not (md and md.deidentification):
+            raise ValueError("give a plan with --plan, or name one in the metadata's "
+                             "deidentification field")  # fmt: skip
+        plan_path = Path(args.path).parent / md.deidentification
+    plan = deid.load_plan(plan_path)
+    out, r = deid.apply(table.frame, plan, md, base=plan_path.parent, label=Path(table.path).stem)
+    k = r.kanon
+    ok = k is None or k.achieved
+    paths = deid.write(out, r, args.out, include_data=ok)
+    print(f"De-identified {r.dataset}: {r.rows_in:,} rows in, {r.rows_out:,} rows out")
+    if k:
+        result = "met" if k.achieved else "NOT met"
+        print(f"  k-anonymity with k = {k.k}: {result}; {k.suppressed_rows:,} records "
+              f"suppressed; smallest group {k.smallest_class}")  # fmt: skip
+    left = r.rescan.get("direct_identifier_columns", [])
+    print("  direct identifiers left: " + (", ".join(left) if left else "none"))
+    print("Wrote " + ", ".join(str(p) for p in paths))
+    if not ok:
+        print(
+            "FAIL: k-anonymity was not met, so no data file was written; generalize further, "
+            "drop a quasi-identifier, or raise max_suppression",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+def _cmd_keygen(args) -> int:
+    from govkit import deid
+
+    path = deid.make_key(args.path)
+    print(f"Wrote a new pseudonym key to {path}. Keep it with the data custodian and out of "
+          "version control: anyone with it can link pseudonyms back to people.")  # fmt: skip
+    return 0
+
+
+def _cmd_pia_draft(args) -> int:
+    from govkit import pia
+
+    inputs = pia.gather(args.metadata)
+    path = pia.write(inputs, args.out, _today(args.today))
+    found = pia.risks(inputs)
+    print(f"Draft privacy impact assessment for {inputs.md.title}: {len(found)} risks found "
+          "by the checks")  # fmt: skip
+    for s in inputs.skipped:
+        print(f"  note: {s}")
+    print(f"Wrote {path}. It is a draft for your privacy office, not an assessment.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="govkit", description=__doc__)
     p.add_argument("--version", action="version", version=f"govkit {__version__}")
@@ -293,6 +367,33 @@ def build_parser() -> argparse.ArgumentParser:
     qu.add_argument("--fail-under", type=float, metavar="SCORE",
                     help="exit with status 1 if the overall score is below this")  # fmt: skip
     qu.set_defaults(func=_cmd_quality)
+
+    mi = sub.add_parser("minimize", help="review which personal information is held and why")
+    mi.add_argument("path", help="a metadata file, or a data file")
+    mi.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
+    mi.add_argument("--table", help="table name inside a DuckDB or SQLite file")
+    mi.add_argument("--metadata", help="the data file's metadata, for purposes and reviews")
+    mi.add_argument("--out", default="outputs/privacy", help="folder for the reports")
+    mi.set_defaults(func=_cmd_minimize)
+
+    de = sub.add_parser("deidentify", help="apply a de-identification plan and check k")
+    de.add_argument("path", help="a metadata file, or a data file")
+    de.add_argument("--plan", help="the plan (default: the one the metadata names)")
+    de.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
+    de.add_argument("--table", help="table name inside a DuckDB or SQLite file")
+    de.add_argument("--metadata", help="the data file's metadata (types, formats)")
+    de.add_argument("--out", default="outputs/deidentified", help="folder for the output")
+    de.set_defaults(func=_cmd_deidentify)
+
+    kg = sub.add_parser("keygen", help="create the secret key for pseudonyms")
+    kg.add_argument("path", help="where to write the key; keep it out of version control")
+    kg.set_defaults(func=_cmd_keygen)
+
+    pd_ = sub.add_parser("pia-draft", help="draft a privacy impact assessment worksheet")
+    pd_.add_argument("metadata", help="the dataset's metadata file")
+    pd_.add_argument("--out", default="outputs/pia", help="folder for the draft")
+    pd_.add_argument("--today", help="date the draft as this day (YYYY-MM-DD)")
+    pd_.set_defaults(func=_cmd_pia_draft)
     return p
 
 

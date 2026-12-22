@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from govkit import synth
+from govkit import deid, synth
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample"
@@ -35,4 +35,5 @@ def demo_dir(tmp_path_factory):
     shutil.copytree(DEMO, out, dirs_exist_ok=True)
     shutil.copytree(SAMPLE, out / "data" / "sample")
     synth.write(out / "data" / "synthetic")
+    deid.make_key(out / "keys" / "pseudonym.key")
     return out

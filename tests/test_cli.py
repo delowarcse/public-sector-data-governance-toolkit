@@ -99,3 +99,39 @@ def test_quality(demo_dir, tmp_path, capsys):
     assert main(["quality", data, "--rules", rules, *out]) == 0
     assert main(["quality", data, *out]) == 2
     assert "a data file needs --rules" in capsys.readouterr().err
+
+
+def test_privacy_commands(demo_dir, tmp_path, capsys):
+    services = str(demo_dir / "metadata" / "student_services.yaml")
+    assert main(["minimize", services, "--out", str(tmp_path / "p")]) == 0
+    assert "14 of 25 fields hold personal information" in capsys.readouterr().out
+    assert main(["deidentify", services, "--out", str(tmp_path / "d")]) == 0
+    out = capsys.readouterr().out
+    assert "k-anonymity with k = 5: met" in out and "direct identifiers left: none" in out
+    assert (tmp_path / "d" / "student-services-synthetic.deidentified.csv").exists()
+    assert main(["pia-draft", services, "--out", str(tmp_path / "pia"),
+                 "--today", "2026-12-22"]) == 0  # fmt: skip
+    assert "not an assessment" in capsys.readouterr().out
+    care = str(demo_dir / "metadata" / "child_care.yaml")
+    assert main(["deidentify", care, "--out", str(tmp_path / "d")]) == 2
+    assert "give a plan with --plan" in capsys.readouterr().err
+
+
+def test_keygen_and_a_release_that_fails_k(tmp_path, capsys):
+    key = tmp_path / "k.key"
+    assert main(["keygen", str(key)]) == 0 and key.exists()
+    assert main(["keygen", str(key)]) == 2
+    assert "a new key would change every pseudonym" in capsys.readouterr().err
+    data = tmp_path / "people.csv"
+    data.write_text("id,age,sex\n1,30,F\n2,41,M\n3,52,F\n", encoding="utf-8")
+    plan = tmp_path / "plan.yaml"
+    plan.write_text("purpose: test\nkey_file: k.key\nquasi_identifiers: [age, sex]\n"
+                    "max_suppression: 0\nfields: {id: pseudonymize, age: keep, sex: keep}\n",
+                    encoding="utf-8")  # fmt: skip
+    out = tmp_path / "out"
+    assert main(["deidentify", str(data), "--plan", str(plan), "--out", str(out)]) == 1
+    assert "no data file was written" in capsys.readouterr().err
+    assert sorted(p.name for p in out.iterdir()) == [
+        "people.deidentification.json",
+        "people.deidentification.md",
+    ]

@@ -1,0 +1,38 @@
+# De-identification plan for sharing the synthetic student services records
+# with an outside program evaluator. Every field gets an action, so nothing
+# leaves by default. The key file is created by `govkit keygen` (the demo
+# makes one) and must never travel with the release or sit in version control.
+purpose: >
+  Give the program evaluator a file to study which services students use, how
+  long they wait, and how that differs by school, grade and area.
+key_file: ../keys/pseudonym.key
+quasi_identifiers: [date_of_birth, gender, postal_code]
+sensitive: [support_category]
+k: 5
+max_suppression: 0.05
+fields:
+  record_id: drop
+  student_id: pseudonymize        # links a student's referrals without naming them
+  first_name: drop
+  last_name: drop
+  date_of_birth: {generalize: year, rename: birth_year}
+  gender: keep
+  grade: keep
+  school: keep
+  home_address: drop
+  city: keep
+  postal_code: {generalize: fsa, rename: postal_area}
+  student_email: drop
+  guardian_name: drop
+  guardian_relationship: drop
+  guardian_phone: drop
+  guardian_email: drop
+  health_number: drop
+  service_type: keep
+  referral_date: {generalize: month}
+  service_start: {generalize: month}
+  service_end: {generalize: month}
+  status: keep
+  support_category: keep
+  consent_to_share: drop
+  case_notes: redact

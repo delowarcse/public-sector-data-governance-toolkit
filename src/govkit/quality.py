@@ -397,6 +397,7 @@ class RuleResult:
     failing_rows: list[int] = field(default_factory=list)
     examples: list[str] = field(default_factory=list)
     error: str = ""
+    columns: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -436,6 +437,11 @@ def _schema(rules: list[Rule], ctx: Context):
 
         checks.append(pa.Check(check, name=rule.id, ignore_na=False, error=rule.description))
     return pa.DataFrameSchema(checks=checks), applies, errors
+
+
+def _columns(rule: Rule) -> list[str]:
+    cols = [c for c in (rule.column, rule.left, rule.right, rule.key, rule.total) if c]
+    return list(dict.fromkeys(cols + (rule.columns or [])))
 
 
 def _examples(rows: list[int], rule: Rule, ctx: Context) -> list[str]:
@@ -483,7 +489,7 @@ def run(
                 failing[int(num)].add(int(idx))
             else:
                 failing[int(num)].add(0)  # a dataset-level rule failed
-    results = []
+    results: list[RuleResult] = []
     for i, rule in enumerate(usable):
         if i in run_errors:
             broken.append((rule, run_errors[i]))
@@ -503,6 +509,9 @@ def run(
         results.append(RuleResult(rule.id, rule.dimension, rule.check, rule.description,
                                   rule.source, rule.severity, rule.threshold, 0, 0, 0.0, False,
                                   error=err))  # fmt: skip
+    by_id = {r.id: r for r in rules}
+    for res in results:
+        res.columns = _columns(by_id[res.id])
     dims = {}
     for d in DIMENSIONS:
         scores = [r.score for r in results if r.dimension == d]

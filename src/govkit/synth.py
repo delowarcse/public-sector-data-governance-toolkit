@@ -5,8 +5,9 @@ gives the same file. The people are random combinations of common first names
 and surnames; the schools are numbered, not named; addresses, dates and notes
 are made up. Phone numbers use the 555-0100 to 555-0199 range set aside for
 fiction, e-mail addresses use the domains reserved for examples (RFC 2606),
-and health and social insurance numbers are random digits (social insurance
-numbers start with 0 and pass the check-digit test, like real ones do).
+and health and social insurance numbers are random digits. Social insurance
+numbers pass the same check-digit test real ones do and start with 0, like
+the fictitious example 046 454 286; any match with a real number is chance.
 
 Twelve columns hold personal information, and the free-text case notes carry
 more of it, written the way staff write notes: "Spoke with her mother, Jane",
