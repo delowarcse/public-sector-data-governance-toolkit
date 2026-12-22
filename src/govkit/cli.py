@@ -199,6 +199,37 @@ def _cmd_dictionary(args) -> int:
     return 0
 
 
+def _cmd_quality(args) -> int:
+    from govkit import quality
+    from govkit.io import read_table
+
+    path = Path(args.path)
+    as_of = _today(args.as_of)
+    if path.suffix in (".yaml", ".yml"):
+        q = quality.run_for_metadata(path, args.rules, as_of)
+    else:
+        if not args.rules:
+            raise ValueError("a data file needs --rules; or pass its metadata file instead")
+        rf = quality.load_rules(args.rules)
+        table = read_table(path, sheet=args.sheet, table=args.table)
+        q = quality.run(table.frame, rf.rules, None, as_of or rf.as_of, Path(args.rules).parent,
+                        label=table.label)  # fmt: skip
+    paths = quality.write_report(q, args.out)
+    print(f"Quality of {q.title}: {q.score} out of 100 from {len(q.rules)} rules "
+          f"on {q.rows:,} rows (as of {q.as_of})")  # fmt: skip
+    for d, score in q.dimensions.items():
+        print(f"  {d:<13} {score:6.2f}")
+    for r in q.failed:
+        why = f"could not run: {r.error}" if r.error else f"{r.failed:,} of {r.applies:,} rows fail"
+        print(f"  {'warn' if r.severity == 'warning' else 'FAIL'} {r.id}: {why}")
+    print("Reports: " + ", ".join(str(p) for p in paths))
+    if args.fail_under is not None and (q.score is None or q.score < args.fail_under):
+        sys.stdout.flush()
+        print(f"FAIL: the score {q.score} is under {args.fail_under}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="govkit", description=__doc__)
     p.add_argument("--version", action="version", version=f"govkit {__version__}")
@@ -251,6 +282,17 @@ def build_parser() -> argparse.ArgumentParser:
     dc.add_argument("--draft-metadata", metavar="FILE",
                     help="also write a metadata file to fill in")  # fmt: skip
     dc.set_defaults(func=_cmd_dictionary)
+
+    qu = sub.add_parser("quality", help="run data quality rules and score the data")
+    qu.add_argument("path", help="a metadata file (its rules and data), or a data file")
+    qu.add_argument("--rules", help="a rules file (default: the one the metadata names)")
+    qu.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
+    qu.add_argument("--table", help="table name inside a DuckDB or SQLite file")
+    qu.add_argument("--as-of", help="judge dates as of this day (default: the data's date)")
+    qu.add_argument("--out", default="outputs/quality", help="folder for the reports")
+    qu.add_argument("--fail-under", type=float, metavar="SCORE",
+                    help="exit with status 1 if the overall score is below this")  # fmt: skip
+    qu.set_defaults(func=_cmd_quality)
     return p
 
 
@@ -259,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except (DataError, ValueError, KeyError, FileNotFoundError, RuntimeError) as exc:
+        # MetadataError and RulesError are ValueErrors with messages written for people.
         msg = exc.args[0] if isinstance(exc, KeyError) and exc.args else exc
         print(f"error: {msg}", file=sys.stderr)
         return 2

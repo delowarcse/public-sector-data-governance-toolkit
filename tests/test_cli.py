@@ -84,3 +84,18 @@ def test_schema(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["title"] == "govkit dataset metadata"
     out = tmp_path / "s.json"
     assert main(["schema", "--out", str(out)]) == 0 and out.exists()
+
+
+def test_quality(demo_dir, tmp_path, capsys):
+    meta = str(demo_dir / "metadata" / "student_services.yaml")
+    out = ["--out", str(tmp_path)]
+    assert main(["quality", meta, *out]) == 0
+    text = capsys.readouterr().out
+    assert "out of 100 from 32 rules" in text and "FAIL record_id.unique" in text
+    assert main(["quality", meta, *out, "--fail-under", "99.9"]) == 1
+    assert "is under 99.9" in capsys.readouterr().err
+    data = str(demo_dir / "data" / "synthetic" / "student_services.csv")
+    rules = str(demo_dir / "rules" / "student_services.yaml")
+    assert main(["quality", data, "--rules", rules, *out]) == 0
+    assert main(["quality", data, *out]) == 2
+    assert "a data file needs --rules" in capsys.readouterr().err

@@ -508,8 +508,14 @@ def _check_metadata(md: DatasetMetadata, today: dt.date, out: list[Check]) -> No
         )
 
 
-def validate(path: str | Path, today: dt.date | None = None) -> Validation:
-    """Check one metadata file against the standard and against the data it describes."""
+def validate(
+    path: str | Path, today: dt.date | None = None, data_path: str | Path | None = None
+) -> Validation:
+    """Check one metadata file against the standard and against the data it describes.
+
+    `data_path` checks another copy of the data (the full file, say) instead of
+    the one the metadata names.
+    """
     today = today or dt.date.today()
     path = Path(path)
     try:
@@ -529,7 +535,7 @@ def validate(path: str | Path, today: dt.date | None = None) -> Validation:
                     key,
                 )
             )
-    data_path = v.data_path()
+    data_path = Path(data_path) if data_path else v.data_path()
     if data_path is None:
         v.checks.append(
             Check(
@@ -592,8 +598,20 @@ def find_files(paths: list[str | Path]) -> list[Path]:
     return out
 
 
-def validate_many(paths: list[str | Path], today: dt.date | None = None) -> list[Validation]:
-    results = [validate(p, today) for p in find_files(paths)]
+def validate_many(
+    paths: list[str | Path],
+    today: dt.date | None = None,
+    data_paths: dict[str, Path] | None = None,
+) -> list[Validation]:
+    results = []
+    for p in find_files(paths):
+        other = None
+        if data_paths:
+            try:
+                other = data_paths.get(load(p).id)
+            except MetadataError:
+                other = None
+        results.append(validate(p, today, other))
     by_id: dict[str, list[Validation]] = {}
     for r in results:
         if r.metadata:

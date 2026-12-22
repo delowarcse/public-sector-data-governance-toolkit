@@ -51,6 +51,7 @@ lineage: >
 distribution:
   path: ../data/synthetic/student_services.csv
   format: CSV
+quality_rules: ../rules/student_services.yaml
 fields:
   - {name: record_id, description: The referral's record number., type: identifier, required: true, unique: true, purpose: To refer to one referral.}
   - name: student_id

@@ -42,6 +42,7 @@ distribution:
   path: ../data/sample/child_care.csv
   format: CSV
   download_url: https://open.alberta.ca/dataset/e4ecb4fa-28b5-4abb-8c32-b2a76d2a6ee0/resource/57cb316f-95a8-4e07-8f2a-66a0f0630346/download/child-care-open-data-202609.csv
+quality_rules: ../rules/child_care.yaml
 fields:
   - name: Program_ID_hash
     description: The program's identifier, published in hashed form. A program has one row per inspection.

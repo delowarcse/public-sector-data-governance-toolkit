@@ -1,0 +1,61 @@
+# Quality rules for the synthetic student services records. The metadata
+# already makes the declared fields required, typed, allowed and unique.
+from_metadata: true
+as_of: 2026-11-30
+rules:
+  - id: postal-code-format
+    dimension: validity
+    check: pattern
+    description: Postal codes look like T5K 2J1.
+    column: postal_code
+    pattern: "[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z] [0-9][ABCEGHJ-NPRSTV-Z][0-9]"
+  - id: birth-date-not-future
+    dimension: validity
+    check: not_future
+    description: No one is born after the extract date.
+    column: date_of_birth
+  - id: school-age
+    dimension: validity
+    check: between
+    description: Students were born between 2004 and 2022.
+    column: date_of_birth
+    min: 2004-01-01
+    max: 2022-12-31
+  - id: start-after-referral
+    dimension: consistency
+    check: compare
+    description: Services start on or after the referral.
+    left: service_start
+    op: ">="
+    right: referral_date
+  - id: end-after-start
+    dimension: consistency
+    check: compare
+    description: Services end on or after they start.
+    left: service_end
+    op: ">="
+    right: service_start
+  - id: closed-has-end-date
+    dimension: consistency
+    check: required_if
+    description: Every closed referral has an end date.
+    column: service_end
+    when: {column: status, equals: closed}
+  - id: waitlisted-not-started
+    dimension: consistency
+    check: empty_if
+    description: A waitlisted referral has no start date.
+    column: service_start
+    when: {column: status, equals: waitlisted}
+  - id: one-birth-date-per-student
+    dimension: consistency
+    check: determines
+    description: Each student number goes with one date of birth.
+    key: student_id
+    column: date_of_birth
+  - id: referrals-current
+    dimension: timeliness
+    check: freshness
+    description: The newest referral is no more than 31 days older than the extract.
+    column: referral_date
+    max_age_days: 31

@@ -212,6 +212,19 @@ def _next_word(text: str, end: int) -> str:
     return m.group(1).lower() if m else ""
 
 
+def _org_follows(text: str, end: int, limit: int = 3) -> bool:
+    """Whether the capitalized words right after a match include an organization word."""
+    rest = text[end:]
+    for _ in range(limit):
+        m = re.match(r"\s+([A-Z][A-Za-z'.-]*)", rest)
+        if not m:
+            return False
+        if m.group(1).lower().strip(".'") in ORG_WORDS:
+            return True
+        rest = rest[m.end() :]
+    return False
+
+
 def _names(text: str) -> list[Match]:
     """Names of people. Without a cue, a name before "School" or "Ltd" names an organization."""
     names = given_names()
@@ -240,6 +253,7 @@ def _names(text: str) -> list[Match]:
             given.lower() in names
             and surname.lower() not in NOT_SURNAMES
             and _next_word(text, m.end()) not in NOT_SURNAMES
+            and not _org_follows(text, m.end())
         ):
             out.append(
                 Match("PERSON_NAME", m.start(), m.end(), m.group(), "first name and surname")

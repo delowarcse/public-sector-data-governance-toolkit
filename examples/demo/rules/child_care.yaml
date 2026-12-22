@@ -1,0 +1,72 @@
+# Quality rules for the child care inspections file, on top of the metadata's.
+from_metadata: true
+rules:
+  - id: capacity-filled
+    dimension: completeness
+    check: not_null
+    description: Every program has a licensed capacity.
+    column: Capacity
+    threshold: 0.99
+  - id: inspection-date-filled
+    dimension: completeness
+    check: not_null
+    description: Every row records an inspection date.
+    column: Inspection_Date
+  - id: postal-code-alberta
+    dimension: validity
+    check: pattern
+    description: Postal codes are Alberta postal codes (T, then digit-letter digit-letter-digit).
+    column: Postal_Code
+    pattern: "T[0-9][ABCEGHJ-NPRSTV-Z] ?[0-9][ABCEGHJ-NPRSTV-Z][0-9]"
+  - id: phone-ten-digits
+    dimension: validity
+    check: pattern
+    description: Phone numbers are ten digits.
+    column: Phone_Number
+    pattern: "[0-9]{10}"
+  - id: phone-alberta-area-code
+    dimension: validity
+    check: pattern
+    description: Most programs give a phone number with an Alberta area code.
+    column: Phone_Number
+    pattern: "(403|587|780|825|368)[0-9]{7}"
+    threshold: 0.95
+    severity: warning
+  - id: capacity-range
+    dimension: validity
+    check: between
+    description: Licensed capacity is between 1 and 1,500 children.
+    column: Capacity
+    min: 1
+    max: 1500
+  - id: remedy-after-inspection
+    dimension: consistency
+    check: compare
+    description: The remedy date is on or after the inspection date.
+    left: Remedy_Date
+    op: ">="
+    right: Inspection_Date
+  - id: remedy-date-when-non-compliant
+    dimension: consistency
+    check: required_if
+    description: Every non-compliance has a remedy date.
+    column: Remedy_Date
+    when: {column: Non_Compliance, filled: true}
+  - id: action-when-non-compliant
+    dimension: consistency
+    check: required_if
+    description: Every non-compliance has an enforcement action.
+    column: Enforcement_Action
+    when: {column: Non_Compliance, filled: true}
+  - id: remedy-date-plausible
+    dimension: validity
+    check: between
+    description: Remedy dates fall before the end of 2027, a year after the inspection period.
+    column: Remedy_Date
+    max: 2027-12-31
+  - id: inspections-recent
+    dimension: timeliness
+    check: freshness
+    description: The newest inspection is no more than 45 days older than the file.
+    column: Inspection_Date
+    max_age_days: 45

@@ -46,6 +46,7 @@ distribution:
   path: ../data/sample/school_enrolment.csv
   format: CSV
   download_url: https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/fccf0597-1693-4f73-9def-902963fd20d1/download/ecc-school-enrolment-data-2025-2026.xlsx
+quality_rules: ../rules/school_enrolment.yaml
 fields:
   - name: SchoolAuthorityCategory
     description: The kind of school authority that runs the school.

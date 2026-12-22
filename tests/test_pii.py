@@ -57,6 +57,7 @@ def test_finds_each_kind_in_text(text, expected):
         "Victoria Park and Rocky View",
         "met with Learning Support Team",
         "FAIRVIEW FAMILY DAY HOMES",
+        "Omar Ibn Al-Khattab Centre",  # named after a person, but an organization
     ],
 )
 def test_ignores_what_only_looks_personal(text):

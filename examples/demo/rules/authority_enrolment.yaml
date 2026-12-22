@@ -1,0 +1,15 @@
+# Quality rules for the authority enrolment file, on top of the metadata's.
+from_metadata: true
+rules:
+  - id: total-is-sum-of-grades
+    dimension: consistency
+    check: row_sum
+    description: Each authority's total equals the sum of its grade columns.
+    columns: [Ungraded, ECS, Grade 1, Grade 2, Grade 3, Grade 4, Grade 5, Grade 6, Grade 7,
+              Grade 8, Grade 9, Grade 10, Grade 11, Grade 12]
+    total: Total
+  - id: authority-names-unique
+    dimension: uniqueness
+    check: unique
+    description: No two authorities share a name.
+    column: School Authority Name
