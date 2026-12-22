@@ -14,6 +14,11 @@ more of it, written the way staff write notes: "Spoke with her mother, Jane",
 that looks like personal information but is not (room numbers, form numbers,
 times, "Summer Program"). The truth file records where every planted item
 sits, so the PII scanner's recall and precision can be measured exactly.
+
+Last, a few dozen quality problems of the usual kinds are planted in known
+rows (blank and mistyped postal codes, a repeated record number, services
+that end before they start, a birth year typed fifty years out), so the
+quality rules can be scored the same way.
 """
 
 from __future__ import annotations
@@ -30,6 +35,16 @@ from govkit.io import write_table
 
 SEED = 2026
 ROWS = 2500
+EXTRACT_DATE = dt.date(2026, 11, 30)
+DEFECTS = {
+    "postal_code_missing": 30,
+    "postal_code_malformed": 12,
+    "record_id_repeated": 6,
+    "service_end_before_start": 10,
+    "closed_without_end": 7,
+    "birth_date_in_future": 5,
+    "service_type_capitalization": 9,
+}
 
 GIVEN_F = (
     "Olivia Emma Ava Sophia Charlotte Amelia Chloe Emily Hannah Abigail Ella Lily Zoe Sarah "
@@ -290,7 +305,8 @@ def generate(rows: int = ROWS, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataF
     city_names = [c[0] for c in CITIES]
     city_p = np.array([c[1] for c in CITIES])
     city_p = city_p / city_p.sum()
-    today = dt.date(2026, 11, 30)
+    today = EXTRACT_DATE
+    student_ids = g.rng.choice(np.arange(100000, 1000000), size=rows, replace=False)
     records, truth = [], []
     for i in range(1, rows + 1):
         female = g.rng.random() < 0.49
@@ -307,14 +323,20 @@ def generate(rows: int = ROWS, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataF
             surname if g.rng.random() < 0.8 else g.pick(SURNAMES),
         )
         referral = today - dt.timedelta(days=int(g.rng.integers(10, 700)))
-        start = referral + dt.timedelta(days=int(g.rng.integers(0, 60)))
         status = g.pick(("active", "active", "closed", "waitlisted"))
-        end = (
-            start + dt.timedelta(days=int(g.rng.integers(20, 200))) if status == "closed" else None
-        )
+        # Dates follow the status: a waitlisted service has not started, and a
+        # closed one ended before the extract was taken.
+        start = min(referral + dt.timedelta(days=int(g.rng.integers(0, 60))), today)
+        end = start + dt.timedelta(days=int(g.rng.integers(20, 200)))
+        if status == "closed" and end > today:
+            status = "active"
+        if status == "waitlisted":
+            start = None
+        if status != "closed":
+            end = None
         row = {
             "record_id": f"SSR-{i:06d}",
-            "student_id": f"STU-{int(g.rng.integers(100000, 999999))}",
+            "student_id": f"STU-{student_ids[i - 1]}",
             "first_name": given,
             "last_name": surname,
             "date_of_birth": dob.isoformat(),
@@ -334,7 +356,7 @@ def generate(rows: int = ROWS, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataF
             "health_number": g.health_number(hyphen=g.rng.random() < 0.8),
             "service_type": g.pick(SERVICES),
             "referral_date": referral.isoformat(),
-            "service_start": start.isoformat(),
+            "service_start": start.isoformat() if start else None,
             "service_end": end.isoformat() if end else None,
             "status": status,
             "support_category": str(g.rng.choice(SUPPORT, p=SUPPORT_P)),
@@ -354,7 +376,56 @@ def generate(rows: int = ROWS, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataF
                 {"record_id": row["record_id"], "row": i - 1, "column": "case_notes",
                  "pii_type": pii_type, "start": s, "end": e, "value": value}
             )  # fmt: skip
-    return pd.DataFrame(records), pd.DataFrame(truth)
+    df, truth = pd.DataFrame(records), pd.DataFrame(truth)
+    defects = plant_defects(df, seed)
+    if len(truth):
+        truth["record_id"] = df.loc[truth["row"], "record_id"].to_numpy()
+    df.attrs["defects"] = defects
+    return df, truth
+
+
+def plant_defects(df: pd.DataFrame, seed: int = SEED) -> dict[str, list[int]]:
+    """Plant quality problems in known rows, in place; returns the rows for each kind."""
+    rng = np.random.default_rng(seed + 1)
+    closed = df.index[df["status"] == "closed"].to_numpy()
+    n_closed = DEFECTS["service_end_before_start"] + DEFECTS["closed_without_end"]
+    if len(closed) < n_closed or len(df) < 200:
+        return {}
+    picked = rng.choice(closed, size=n_closed, replace=False)
+    out = {"service_end_before_start": picked[: DEFECTS["service_end_before_start"]],
+           "closed_without_end": picked[DEFECTS["service_end_before_start"]:]}  # fmt: skip
+    pool = np.setdiff1d(df.index.to_numpy()[1:], picked)
+    # A repeated record number copies the row above, so that row must not move.
+    evens = pool[pool % 2 == 0]
+    out["record_id_repeated"] = rng.choice(evens, size=DEFECTS["record_id_repeated"], replace=False)
+    pool = np.setdiff1d(pool, np.concatenate([out["record_id_repeated"],
+                                              out["record_id_repeated"] - 1]))  # fmt: skip
+    others = ["postal_code_missing", "postal_code_malformed", "birth_date_in_future",
+              "service_type_capitalization"]  # fmt: skip
+    chosen = rng.choice(pool, size=sum(DEFECTS[k] for k in others), replace=False)
+    at = 0
+    for k in others:
+        out[k] = chosen[at : at + DEFECTS[k]]
+        at += DEFECTS[k]
+    out = {k: sorted(int(r) for r in v) for k, v in out.items()}
+
+    for r in out["service_end_before_start"]:
+        start = dt.date.fromisoformat(df.at[r, "service_start"])
+        df.at[r, "service_end"] = (start - dt.timedelta(days=int(rng.integers(1, 30)))).isoformat()
+    df.loc[out["closed_without_end"], "service_end"] = None
+    for r in out["record_id_repeated"]:
+        df.at[r, "record_id"] = df.at[r - 1, "record_id"]
+    df.loc[out["postal_code_missing"], "postal_code"] = None
+    df.loc[out["postal_code_malformed"], "postal_code"] = df.loc[
+        out["postal_code_malformed"], "postal_code"
+    ].str[:-1]
+    for r in out["birth_date_in_future"]:
+        dob = df.at[r, "date_of_birth"]
+        df.at[r, "date_of_birth"] = f"{int(dob[:4]) + 50}{dob[4:]}"
+    df.loc[out["service_type_capitalization"], "service_type"] = df.loc[
+        out["service_type_capitalization"], "service_type"
+    ].str.upper()
+    return out
 
 
 def write(out_dir: str | Path, rows: int = ROWS, seed: int = SEED) -> list[Path]:
@@ -371,6 +442,8 @@ def write(out_dir: str | Path, rows: int = ROWS, seed: int = SEED) -> list[Path]
         "pii_columns": PII_COLUMNS,
         "text_columns": ["case_notes"],
         "planted_in_text": int(len(truth)),
+        "extract_date": EXTRACT_DATE.isoformat(),
+        "planted_defects": df.attrs.get("defects", {}),
     }
     path = out_dir / "student_services_truth.json"
     path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")

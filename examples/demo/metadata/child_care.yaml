@@ -1,0 +1,109 @@
+# A local copy of an open dataset; see school_enrolment.yaml for who is who.
+id: child-care-programs-2026-09
+title: Licensed child care programs and inspections, September 2026
+description: >
+  Licensed and approved child care programs in Alberta that were open from
+  July to September 2026, with the results of their inspections from April 1,
+  2025 to September 30, 2026: one row per inspection. Covers day care, out of
+  school care and preschool programs, in facilities and in day homes.
+keywords: [child care, day care, inspections, licensing]
+theme: Families and children
+publisher: Government of Alberta, Education and Childcare
+contact:
+  name: Data Office, Example Regional Data Office
+  email: data-office@example.org
+roles:
+  owner: Director, Research and Planning
+  steward: Data Steward, Community Services Statistics
+  custodian: Information Technology Services
+classification: public
+access: open
+contains_personal_information: false
+licence:
+  name: Open Government Licence - Alberta
+  url: https://open.alberta.ca/licence
+landing_page: https://open.alberta.ca/opendata/childcareinformation
+update_frequency: quarterly
+issued: 2016-01-15
+modified: 2026-11-03
+temporal_coverage:
+  start: 2025-04-01
+  end: 2026-09-30
+spatial_coverage: Alberta
+language: [en]
+retention:
+  schedule: "DS-01 Reference copies of open data (fictional schedule)"
+  period: Until the next quarter's file replaces it
+  disposition: destroy
+lineage: >
+  Downloaded from open.alberta.ca on 2026-12-22 (child-care-open-data-202609.csv),
+  values unchanged. The sample keeps every inspection row of 120 programs.
+distribution:
+  path: ../data/sample/child_care.csv
+  format: CSV
+  download_url: https://open.alberta.ca/dataset/e4ecb4fa-28b5-4abb-8c32-b2a76d2a6ee0/resource/57cb316f-95a8-4e07-8f2a-66a0f0630346/download/child-care-open-data-202609.csv
+fields:
+  - name: Program_ID_hash
+    description: The program's identifier, published in hashed form. A program has one row per inspection.
+    type: identifier
+    required: true
+  - {name: Program_Name, description: Name of the licensed program., required: true}
+  - name: Program_Address
+    description: Street address of the program.
+    required: true
+    personal_information: none
+    note: >
+      Reviewed: business addresses of licensed programs. Home-based programs
+      are listed under their day home agency's name and address.
+  - {name: Program_City, description: City or town of the program., required: true}
+  - name: Postal_Code
+    description: Postal code of the program's address.
+    required: true
+    personal_information: none
+    note: Reviewed, as for Program_Address.
+  - name: Phone_Number
+    description: The program's business phone number, ten digits.
+    required: true
+    personal_information: none
+    note: Reviewed, as for Program_Address.
+  - name: Type_of_Program
+    description: Whether care is given in a facility or in a day home.
+    type: category
+    allowed_values: [Facility Based, Home Based]
+    required: true
+  - {name: Day_Care, description: Whether the program offers day care., type: boolean, allowed_values: ["TRUE", "FALSE"], required: true}
+  - {name: Out_of_School_Care, description: Whether the program offers out of school care., type: boolean, allowed_values: ["TRUE", "FALSE"], required: true}
+  - {name: Preschool, description: Whether the program offers preschool., type: boolean, allowed_values: ["TRUE", "FALSE"], required: true}
+  - name: Capacity
+    description: The number of children the program is licensed to care for at one time.
+    type: integer
+    unit: children
+    missing_values: ["null"]
+  - name: Inspection_Date
+    description: Date of the inspection, stored as a spreadsheet serial number (days since 1899-12-30).
+    type: date
+    format: excel-serial
+    missing_values: ["-"]
+  - name: Inspection_Reason
+    description: Why the inspection took place.
+    type: category
+    missing_values: ["null"]
+    allowed_values: [INSPECTION, FOLLOW UP TO ENFORCEMENT ACTION, COMPLAINT INVESTIGATION,
+      INCIDENT REPORT, VARIANCE REQUEST, INITIAL LICENCE INSPECTION, CRITICAL INCIDENT REPORT,
+      CONSULTATION, RENEWAL LICENCE INSPECTION, MONITORING INSPECTION, EDUCATOR REVIEW,
+      ADMINISTRATIVE FOLLOW UP, AGENCY REVIEW, CRITICAL INCIDENT REPORT - IN PROCESS,
+      CONSULTATION REQUESTED BY PROGRAM]
+  - name: Non_Compliance
+    description: The licensing standard the program did not meet, if the inspection found one.
+    missing_values: ["null"]
+  - name: Enforcement_Action
+    description: What the regulator did about the non-compliance.
+    type: category
+    missing_values: ["null"]
+    allowed_values: [ORDER TO REMEDY, NOTICE OF NON-COMPLIANCE, VARIATION OF LICENCE PROVISIONS,
+      LICENCE SUSPENSION, CONDITIONS ON LICENCE, TEMPORARY FULL FACILITY CLOSURE]
+  - name: Remedy_Date
+    description: The date by which the program had to fix the non-compliance, as a spreadsheet serial number.
+    type: date
+    format: excel-serial
+    missing_values: ["-"]

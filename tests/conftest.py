@@ -21,3 +21,18 @@ def synthetic_dir(tmp_path_factory, synthetic):
     out = tmp_path_factory.mktemp("synthetic")
     synth.write(out)
     return out
+
+
+DEMO = ROOT / "examples" / "demo"
+
+
+@pytest.fixture(scope="session")
+def demo_dir(tmp_path_factory):
+    """The demo folder as `govkit demo` lays it out: configs, sample data, synthetic data."""
+    import shutil
+
+    out = tmp_path_factory.mktemp("demo")
+    shutil.copytree(DEMO, out, dirs_exist_ok=True)
+    shutil.copytree(SAMPLE, out / "data" / "sample")
+    synth.write(out / "data" / "synthetic")
+    return out

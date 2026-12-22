@@ -48,3 +48,39 @@ def test_errors_say_what_to_fix(tmp_path, capsys):
     assert "--file is for one dataset" in capsys.readouterr().err
     assert main(["download", "--dataset", "nope", "--out", str(tmp_path)]) == 2
     assert "Unknown dataset 'nope'" in capsys.readouterr().err
+
+
+def test_validate_metadata_and_dictionary(demo_dir, tmp_path, capsys):
+    out = str(tmp_path / "m")
+    meta = str(demo_dir / "metadata")
+    assert main(["validate-metadata", meta, "--today", "2026-12-22", "--out", out]) == 0
+    assert "pass  " in capsys.readouterr().out
+    assert main(["validate-metadata", meta, "--today", "2026-12-22", "--out", out,
+                 "--strict"]) == 1  # fmt: skip
+    assert "have errors or warnings" in capsys.readouterr().err
+    (tmp_path / "empty").mkdir()
+    assert main(["validate-metadata", str(tmp_path / "empty")]) == 2
+    assert "no .yaml or .yml metadata files" in capsys.readouterr().err
+    assert main(["validate-metadata", str(tmp_path / "missing.yaml"), "--out", out]) == 1
+    assert "M001 error file not found" in capsys.readouterr().out
+    assert main(["validate-metadata", meta, "--today", "22/12/2026"]) == 2
+    assert "--today takes a date" in capsys.readouterr().err
+
+    dic = str(tmp_path / "d")
+    assert main(["dictionary", str(demo_dir / "metadata" / "child_care.yaml"), "--out", dic]) == 0
+    assert "Data dictionary for Licensed child care" in capsys.readouterr().out
+    draft = tmp_path / "drafts" / "care.yaml"
+    data = str(demo_dir / "data" / "sample" / "child_care.csv")
+    assert main(["dictionary", data, "--out", dic, "--draft-metadata", str(draft)]) == 0
+    assert "../" in draft.read_text(encoding="utf-8")  # the data path is relative to the draft
+    assert main(["dictionary", data, "--out", dic, "--draft-metadata", str(draft)]) == 2
+    assert "exists" in capsys.readouterr().err
+    assert main(["dictionary", data, "--metadata", str(demo_dir / "metadata" / "child_care.yaml"),
+                 "--out", dic]) == 0  # fmt: skip
+
+
+def test_schema(tmp_path, capsys):
+    assert main(["schema"]) == 0
+    assert json.loads(capsys.readouterr().out)["title"] == "govkit dataset metadata"
+    out = tmp_path / "s.json"
+    assert main(["schema", "--out", str(out)]) == 0 and out.exists()

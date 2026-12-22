@@ -38,9 +38,28 @@ def test_contact_details_are_reserved_for_fiction(synthetic):
 
 def test_birthdays_match_grades(synthetic):
     df, _ = synthetic
-    age = 2026 - pd.to_datetime(df["date_of_birth"]).dt.year
-    grade = df["grade"].replace("K", "0").astype(int)
+    typed_wrong = df.attrs["defects"]["birth_date_in_future"]
+    ok = df.drop(index=typed_wrong)
+    age = 2026 - pd.to_datetime(ok["date_of_birth"]).dt.year
+    grade = ok["grade"].replace("K", "0").astype(int)
     assert ((age - grade).between(5, 7)).all()
+    assert (pd.to_datetime(df.loc[typed_wrong, "date_of_birth"]).dt.year > 2050).all()
+
+
+def test_planted_defects(synthetic):
+    df, _ = synthetic
+    d = df.attrs["defects"]
+    assert {k: len(v) for k, v in d.items()} == synth.DEFECTS
+    rows = [r for v in d.values() for r in v]
+    assert len(rows) == len(set(rows))  # each planted row breaks one rule only
+    assert df["record_id"].duplicated().sum() == len(d["record_id_repeated"])
+    assert df["student_id"].is_unique
+    assert df.loc[d["postal_code_missing"], "postal_code"].isna().all()
+    assert (df.loc[d["postal_code_malformed"], "postal_code"].str.len() == 6).all()
+    ends = df.loc[d["service_end_before_start"]]
+    assert (ends["service_end"] < ends["service_start"]).all()
+    assert df.loc[d["closed_without_end"], "service_end"].isna().all()
+    assert df.loc[d["service_type_capitalization"], "service_type"].str.isupper().all()
 
 
 def test_write_records_the_truth(tmp_path):
@@ -51,3 +70,7 @@ def test_write_records_the_truth(tmp_path):
     meta = json.loads(paths[2].read_text())
     assert meta["rows"] == 50 and meta["pii_columns"]["guardian_phone"] == "PHONE"
     assert meta["planted_in_text"] == len(pd.read_csv(paths[1]))
+    assert meta["planted_defects"] == {}  # too few rows to plant them
+    full = json.loads(synth.write(tmp_path / "full")[2].read_text())
+    assert full["extract_date"] == "2026-11-30"
+    assert {k: len(v) for k, v in full["planted_defects"].items()} == synth.DEFECTS

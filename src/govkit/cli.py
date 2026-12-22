@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -103,6 +104,101 @@ def _cmd_pii_scan(args) -> int:
     return 0
 
 
+def _today(text: str | None):
+    import datetime as dt
+
+    if not text:
+        return None
+    try:
+        return dt.date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(f"--today takes a date as YYYY-MM-DD, not {text!r}") from None
+
+
+def _cmd_validate_metadata(args) -> int:
+    from govkit import metadata
+
+    files = metadata.find_files(args.paths)
+    if not files:
+        raise ValueError("no .yaml or .yml metadata files found in " + ", ".join(args.paths))
+    results = metadata.validate_many(files, today=_today(args.today))
+    for r in results:
+        status = "pass" if r.ok else "FAIL"
+        print(f"{status}  {r.path}: {len(r.errors)} errors, {len(r.warnings)} warnings")
+        for c in r.checks:
+            where = f" {c.where}:" if c.where else ""
+            print(f"      {c.code} {c.severity}{where} {c.message}")
+    paths = metadata.write_report(results, args.out)
+    print("Reports: " + ", ".join(str(p) for p in paths))
+    failed = [r for r in results if r.errors or (args.strict and r.warnings)]
+    if failed:
+        sys.stdout.flush()
+        print(f"FAIL: {len(failed)} of {len(results)} metadata files have "
+              f"{'errors or warnings' if args.strict else 'errors'}", file=sys.stderr)  # fmt: skip
+        return 1
+    return 0
+
+
+def _cmd_schema(args) -> int:
+    from govkit import metadata
+
+    text = json.dumps(metadata.json_schema(), indent=2) + "\n"
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text, encoding="utf-8", newline="\n")
+        print(f"Wrote the metadata JSON Schema to {args.out}")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def _source_table(args):
+    """The table to work on, and its metadata when the path is a metadata file."""
+    from govkit import metadata
+    from govkit.io import read_table
+
+    path = Path(args.path)
+    md = None
+    if path.suffix in (".yaml", ".yml"):
+        md = metadata.load(path)
+        if not md.distribution.path:
+            raise ValueError(f"{path} has no distribution.path, so there is no data to read")
+        data = path.parent / md.distribution.path
+        table = read_table(data, sheet=md.distribution.sheet, table=md.distribution.table)
+    else:
+        table = read_table(path, sheet=args.sheet, table=args.table)
+        if getattr(args, "metadata", None):
+            md = metadata.load(args.metadata)
+    return table, md
+
+
+def _cmd_dictionary(args) -> int:
+    from govkit import dictionary
+
+    table, md = _source_table(args)
+    d = dictionary.build(table.frame, md, title=table.label)
+    stem = md.id if md else Path(table.path).stem
+    paths = dictionary.write(d, args.out, stem)
+    kind = "Draft data dictionary" if d.draft else "Data dictionary"
+    print(f"{kind} for {d.title}: {len(d.entries)} fields, {d.rows:,} rows")
+    print("Wrote " + ", ".join(str(p) for p in paths))
+    if args.draft_metadata:
+        out = Path(args.draft_metadata)
+        if out.exists():
+            raise ValueError(f"{out} exists; give another name, or delete it first")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        data = Path(table.path).resolve()
+        try:
+            rel = Path(os.path.relpath(data, out.parent.resolve()))
+        except ValueError:  # on another drive, so only an absolute path reaches it
+            rel = data
+        ident = "".join(c if c.isalnum() else "-" for c in Path(table.path).stem.lower())
+        out.write_text(dictionary.draft_metadata(d, rel.as_posix(), ident.strip("-")),
+                       encoding="utf-8", newline="\n")  # fmt: skip
+        print(f"Wrote a metadata draft to fill in: {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="govkit", description=__doc__)
     p.add_argument("--version", action="version", version=f"govkit {__version__}")
@@ -134,6 +230,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ps.add_argument("--truth", help="score the scan against a synthetic truth .json file")
     ps.set_defaults(func=_cmd_pii_scan)
+
+    vm = sub.add_parser("validate-metadata", help="check metadata files against the standard")
+    vm.add_argument("paths", nargs="+", help="metadata files, or folders of them")
+    vm.add_argument("--out", default="outputs/metadata", help="folder for the reports")
+    vm.add_argument("--strict", action="store_true", help="fail on warnings too")
+    vm.add_argument("--today", help="check dates as of this day (YYYY-MM-DD)")
+    vm.set_defaults(func=_cmd_validate_metadata)
+
+    sc = sub.add_parser("schema", help="write the metadata standard as a JSON Schema")
+    sc.add_argument("--out", help="file to write (default: print it)")
+    sc.set_defaults(func=_cmd_schema)
+
+    dc = sub.add_parser("dictionary", help="build a data dictionary from a table")
+    dc.add_argument("path", help="a metadata file, or a data file")
+    dc.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
+    dc.add_argument("--table", help="table name inside a DuckDB or SQLite file")
+    dc.add_argument("--metadata", help="a metadata file whose descriptions to merge in")
+    dc.add_argument("--out", default="outputs/dictionary", help="folder for the dictionary")
+    dc.add_argument("--draft-metadata", metavar="FILE",
+                    help="also write a metadata file to fill in")  # fmt: skip
+    dc.set_defaults(func=_cmd_dictionary)
     return p
 
 

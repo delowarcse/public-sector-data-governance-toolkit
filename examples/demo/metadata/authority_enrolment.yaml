@@ -1,0 +1,71 @@
+# A local copy of an open dataset; see school_enrolment.yaml for who is who.
+id: authority-enrolment-2025-2026
+title: Student enrolment by school authority and grade, 2025/2026
+description: >
+  Number of students enrolled with each Alberta school authority in the
+  2025/2026 school year, by grade. The same counts as the school file, added
+  up by authority. Counts only: no student-level records.
+keywords: [education, enrolment, school authorities, grades]
+theme: Education
+publisher: Government of Alberta, Education and Childcare
+contact:
+  name: Data Office, Example Regional Data Office
+  email: data-office@example.org
+roles:
+  owner: Director, Research and Planning
+  steward: Data Steward, Education Statistics
+  custodian: Information Technology Services
+classification: public
+access: open
+contains_personal_information: false
+licence:
+  name: Open Government Licence - Alberta
+  url: https://open.alberta.ca/licence
+landing_page: https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level
+update_frequency: annual
+issued: 2017-04-01
+modified: 2026-10-16
+temporal_coverage:
+  start: 2025-09-01
+  end: 2026-06-30
+spatial_coverage: Alberta
+language: [en]
+retention:
+  schedule: "DS-01 Reference copies of open data (fictional schedule)"
+  period: Until the next school year's file replaces it
+  disposition: destroy
+lineage: >
+  Downloaded from open.alberta.ca on 2026-12-22 (ecc-authority-enrolment-data-2025-2026.xlsx).
+  `govkit download` dropped a blank row and a footnote typed into the sheet;
+  the sample keeps the same 12 authorities as the school sample.
+distribution:
+  path: ../data/sample/authority_enrolment.csv
+  format: CSV
+  download_url: https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/b0f4a68f-9233-45a7-9105-d61492fa123b/download/ecc-authority-enrolment-data-2025-2026.xlsx
+fields:
+  - name: School Authority Category
+    description: The kind of school authority.
+    type: category
+    allowed_values: [Public, Separate, Francophone, Charter, Private, Provincial]
+    required: true
+  - {name: School Authority Name, description: Name of the school authority., required: true}
+  - name: School Authority Code
+    description: The province's code for the school authority; joins to the school file.
+    type: identifier
+    required: true
+    unique: true
+  - {name: Ungraded, description: Students not assigned to a grade., type: integer, unit: students, required: true}
+  - {name: ECS, description: "Students in Early Childhood Services (pre-kindergarten and kindergarten).", type: integer, unit: students, required: true}
+  - {name: Grade 1, description: Students in grade 1., type: integer, unit: students, required: true}
+  - {name: Grade 2, description: Students in grade 2., type: integer, unit: students, required: true}
+  - {name: Grade 3, description: Students in grade 3., type: integer, unit: students, required: true}
+  - {name: Grade 4, description: Students in grade 4., type: integer, unit: students, required: true}
+  - {name: Grade 5, description: Students in grade 5., type: integer, unit: students, required: true}
+  - {name: Grade 6, description: Students in grade 6., type: integer, unit: students, required: true}
+  - {name: Grade 7, description: Students in grade 7., type: integer, unit: students, required: true}
+  - {name: Grade 8, description: Students in grade 8., type: integer, unit: students, required: true}
+  - {name: Grade 9, description: Students in grade 9., type: integer, unit: students, required: true}
+  - {name: Grade 10, description: Students in grade 10., type: integer, unit: students, required: true}
+  - {name: Grade 11, description: Students in grade 11., type: integer, unit: students, required: true}
+  - {name: Grade 12, description: Students in grade 12., type: integer, unit: students, required: true}
+  - {name: Total, description: All students with the authority; equals the sum of the grade columns., type: integer, unit: students, required: true}
