@@ -1,0 +1,33 @@
+# Working notes, not published
+CLAUDE.md
+PROJECT_BRIEF.md
+.claude/
+RELEASE_CHECKLIST.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Downloaded open data, generated data and outputs
+data/raw/
+data/synthetic/
+outputs/
+govkit-demo/
+site/
+# govkit init writes a starter project here when trying the tool out
+/my-catalogue/
+.env
+.streamlit/secrets.toml
+# A de-identification key must never be committed
+*.key

@@ -1,0 +1,32 @@
+{
+  "key": "school_enrolment",
+  "title": "Student enrolment by school and grade level, 2025/2026",
+  "publisher": "Government of Alberta, Education and Childcare",
+  "page_url": "https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level",
+  "source_urls": [
+    "https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/fccf0597-1693-4f73-9def-902963fd20d1/download/ecc-school-enrolment-data-2025-2026.xlsx"
+  ],
+  "licence": "Open Government Licence - Alberta",
+  "licence_url": "https://open.alberta.ca/licence",
+  "attribution": "Contains information licensed under the Open Government Licence - Alberta.",
+  "description": "Students enrolled in each Alberta school, by grade, as reported by school authorities for the 2025/2026 school year.",
+  "downloaded_utc": "2026-12-22T22:39:59+00:00",
+  "raw_files": [
+    {
+      "file": "ecc-school-enrolment-data-2025-2026.xlsx",
+      "sha256": "ed7ab48ecc0e904ef7022eea9b9ebfaac9efcde6cf702aa0825312754cc9b1ab"
+    }
+  ],
+  "rows": 2337,
+  "columns": 20,
+  "notes_removed_from_data": [
+    "*First Nation school level enrolment statistics have been removed from this report to ensure consistency in Alberta Education\u2019s approach to reporting First Nation community level data. Please contact Indigenous and Northern Affairs Canada or individual First Nation schools for this information."
+  ],
+  "tidy_file": "school_enrolment.csv",
+  "sample": {
+    "rows": 134,
+    "of_rows": 2337,
+    "method": "every school of 12 school authorities chosen at random within each kind",
+    "seed": 2026
+  }
+}
