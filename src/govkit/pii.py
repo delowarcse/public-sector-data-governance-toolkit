@@ -23,8 +23,10 @@ start with a number.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from importlib import resources
@@ -118,7 +120,9 @@ CUE_RE = re.compile(
     rf"|stepmother|stepfather|foster parent|caregiver|parent))\b,?\s+(?P<name>{NAME_TOKEN}"
     rf"(?:\s+{NAME_TOKEN})?)"
 )
-FULL_NAME_RE = re.compile(rf"\b(?P<given>{NAME_TOKEN})\s+(?P<surname>{NAME_TOKEN})\b")
+# A lookahead, so a pair is tried at every word: in "Met Jane Smith" the pair
+# "Met Jane" is rejected, and "Jane Smith" must still get its turn.
+FULL_NAME_RE = re.compile(rf"\b(?=(?P<given>{NAME_TOKEN})\s+(?P<surname>{NAME_TOKEN})\b)")
 # Capitalized words that follow a first name in the names of organizations
 # and places, not people: "Grace Lutheran School", "Victoria Park".
 ORG_WORDS = frozenset(
@@ -129,9 +133,13 @@ ORG_WORDS = frozenset(
     united islamic jewish hebrew public separate charter elementary junior senior high middle
     secondary primary academic classical community memorial rural regional day home homes care
     daycare childcare preschool playschool kindergarten learning early education family families
-    team office department hospital clinic library arena ltd inc corp limited
+    team office department hospital clinic library arena ltd inc corp limited campus site
+    location colony hutterite camp fellowship guild outreach intermediate central house mission
     """.split()
 )
+# French articles are in the birth records as first names, but in Alberta's
+# place and school names ("Lac La Biche", "Ecole Le Ruisseau") they are articles.
+NOT_GIVEN = frozenset({"la", "le"})
 PLACE_WORDS = frozenset(
     """
     hall park lake creek river valley hill hills ridge station north south east west upper lower
@@ -249,14 +257,16 @@ def _names(text: str) -> list[Match]:
         out.append(Match("PERSON_NAME", s, s + len(value), value, "name after a cue"))
     for m in FULL_NAME_RE.finditer(text):
         given, surname = m.group("given"), m.group("surname")
+        start, end = m.start("given"), m.end("surname")
         if (
             given.lower() in names
+            and given.lower() not in NOT_GIVEN
             and surname.lower() not in NOT_SURNAMES
-            and _next_word(text, m.end()) not in NOT_SURNAMES
-            and not _org_follows(text, m.end())
+            and _next_word(text, end) not in NOT_SURNAMES
+            and not _org_follows(text, end)
         ):
             out.append(
-                Match("PERSON_NAME", m.start(), m.end(), m.group(), "first name and surname")
+                Match("PERSON_NAME", start, end, text[start:end], "first name and surname")
             )
     return out
 
@@ -537,10 +547,43 @@ class ScanResult:
         }
 
 
+# A run checks one table several ways (metadata, dictionary, scan report,
+# minimization review), and each needs the scan, the slowest step. Results
+# depend only on the table's content, so they are kept by a fingerprint of it.
+_SCANS: OrderedDict[str, tuple[list[ColumnResult], list[TextFinding]]] = OrderedDict()
+_SCANS_KEPT = 8
+
+
+def _fingerprint(df: pd.DataFrame) -> str | None:
+    try:
+        rows = pd.util.hash_pandas_object(df, index=True)
+    except TypeError:  # pragma: no cover - values pandas cannot hash
+        return None
+    h = hashlib.sha256(rows.to_numpy().tobytes())
+    # Hashing turns a missing value into text, so the missing cells go in separately.
+    h.update(df.isna().to_numpy().tobytes())
+    h.update(repr([str(c) for c in df.columns]).encode("utf-8"))
+    return h.hexdigest()
+
+
 def scan_frame(
     df: pd.DataFrame, label: str = "table", allow: list[str] | None = None
 ) -> ScanResult:
     """Classify every column, then read the unclassified ones as free text."""
+    key = _fingerprint(df)
+    if key is not None and key in _SCANS:
+        _SCANS.move_to_end(key)
+        columns, findings = _SCANS[key]
+    else:
+        columns, findings = _scan(df)
+        if key is not None:
+            _SCANS[key] = (columns, findings)
+            if len(_SCANS) > _SCANS_KEPT:
+                _SCANS.popitem(last=False)
+    return ScanResult(label, len(df), list(columns), list(findings), list(allow or []))
+
+
+def _scan(df: pd.DataFrame) -> tuple[list[ColumnResult], list[TextFinding]]:
     columns: list[ColumnResult] = []
     findings: list[TextFinding] = []
     for col in df.columns:
@@ -560,7 +603,7 @@ def scan_frame(
                     TextFinding(int(df.index.get_loc(row)), col, m.pii_type, m.start, m.end,
                                 mask(m.value, m.pii_type), m.detector)
                 )  # fmt: skip
-    return ScanResult(label, len(df), columns, findings, list(allow or []))
+    return columns, findings
 
 
 # --------------------------------------------------------------------------

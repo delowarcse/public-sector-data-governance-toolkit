@@ -147,3 +147,45 @@ def test_reports_never_show_raw_values(tmp_path, synthetic):
     # The findings file counts rows from 1, as a person reading the data would.
     rows = pd.read_csv(paths[2])["row"]
     assert rows.min() == min(f.row for f in result.findings) + 1
+
+
+def test_a_table_is_scanned_once_however_often_it_is_asked_for(monkeypatch):
+    calls = []
+    real = pii._scan
+    monkeypatch.setattr(pii, "_scan", lambda df: calls.append(1) or real(df))
+    monkeypatch.setattr(pii, "_SCANS", pii.OrderedDict())
+    df = pd.DataFrame({"note": ["Call Jane Doe at 780-555-0101", "No contact needed"]})
+    first = pii.scan_frame(df, "a")
+    again = pii.scan_frame(df.copy(), "b", allow=["note"])  # same content, another object
+    assert len(calls) == 1
+    assert again.findings == first.findings and again.label == "b" and again.allowed == ["note"]
+    changed = df.copy()
+    changed.loc[1, "note"] = "Her PHN is 12345-6789"
+    assert {f.pii_type for f in pii.scan_frame(changed).findings} == {
+        "PERSON_NAME", "PHONE", "HEALTH_NUMBER"
+    }  # fmt: skip
+    assert len(calls) == 2
+
+
+def test_a_missing_value_is_not_the_text_nan():
+    empty = pd.DataFrame({"a": [None, "x"]}, dtype=object)
+    text = pd.DataFrame({"a": ["nan", "x"]}, dtype=object)
+    assert pii._fingerprint(empty) != pii._fingerprint(text)
+
+
+def test_a_name_after_another_capitalized_word_is_found():
+    # The pair before the name ("Met Jane") must not hide the name ("Jane Smith").
+    cases = {
+        "Met Jane Smith at school": "Jane Smith",
+        "Call Jane Doe at 780-555-0101": "Jane Doe",
+        "Saw Mary Ann Lee today": "Mary Ann Lee",
+    }
+    for text, name in cases.items():
+        found = [m.value for m in pii.find_in_text(text) if m.pii_type == "PERSON_NAME"]
+        assert found == [name], text
+
+
+def test_places_and_organizations_are_not_people():
+    for text in ["Ecole La Prairie", "Lac La Biche Outreach", "Iron Ridge Junior Campus",
+                 "Winnifred Hutterite Colony", "Head Start, St. Angela Site"]:  # fmt: skip
+        assert not [m for m in pii.find_in_text(text) if m.pii_type == "PERSON_NAME"], text
