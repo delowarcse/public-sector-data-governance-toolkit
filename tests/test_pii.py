@@ -144,3 +144,6 @@ def test_reports_never_show_raw_values(tmp_path, synthetic):
     data = json.loads(paths[0].read_text())
     assert data["summary"]["rows"] == 300 and data["evaluation"]["text_recall"] == 1.0
     assert "recall 100.0%" in paths[1].read_text(encoding="utf-8")
+    # The findings file counts rows from 1, as a person reading the data would.
+    rows = pd.read_csv(paths[2])["row"]
+    assert rows.min() == min(f.row for f in result.findings) + 1

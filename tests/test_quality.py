@@ -173,6 +173,11 @@ def test_reports(services_report, tmp_path):
     j, m, h = quality.write_report(services_report, tmp_path)
     data = json.loads(j.read_text())
     assert data["rules_total"] == 32 and data["rules_failed"] == 8
+    # The report counts rows from 1, like the examples beside it; the results keep positions.
+    unique = next(r for r in data["rules"] if r["id"] == "record_id.unique")
+    kept = next(r for r in services_report.rules if r.id == "record_id.unique")
+    assert unique["failing_rows"] == [i + 1 for i in kept.failing_rows]
+    assert unique["examples"][0].startswith(f"row {kept.failing_rows[0] + 1}: ")
     text = m.read_text(encoding="utf-8")
     assert "**Overall score: " in text and "| record_id.unique | uniqueness |" in text
     assert "postal_code=T" in text and "***" in text  # postal codes are masked

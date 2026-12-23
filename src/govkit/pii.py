@@ -723,7 +723,10 @@ def write_report(result: ScanResult, out_dir: str | Path, evaluation: dict | Non
     m = out_dir / f"{stem}.pii.md"
     m.write_text(markdown(result, evaluation), encoding="utf-8", newline="\n")
     c = out_dir / f"{stem}.pii_findings.csv"
-    pd.DataFrame([asdict(f) for f in result.findings],
-                 columns=["row", "column", "pii_type", "start", "end", "masked", "detector"]
-                 ).to_csv(c, index=False, lineterminator="\n")  # fmt: skip
+    findings = pd.DataFrame([asdict(f) for f in result.findings],
+                            columns=["row", "column", "pii_type", "start", "end", "masked",
+                                     "detector"])  # fmt: skip
+    # People count rows from 1, the first row after the header; code counts from 0.
+    findings["row"] = findings["row"] + 1
+    findings.to_csv(c, index=False, lineterminator="\n")
     return [j, m, c]

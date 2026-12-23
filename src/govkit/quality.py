@@ -558,8 +558,16 @@ def to_dict(q: QualityReport) -> dict:
         "dimensions": q.dimensions,
         "rules_total": len(q.rules),
         "rules_failed": len(q.failed),
-        "rules": [asdict(r) for r in q.rules],
+        "row_numbers": "count from 1: row 1 is the first row after the header",
+        "rules": [_rule_dict(r) for r in q.rules],
     }
+
+
+def _rule_dict(r: RuleResult) -> dict:
+    d = asdict(r)
+    # Reports count rows as people do, from 1, matching the examples; code uses positions.
+    d["failing_rows"] = [i + 1 for i in r.failing_rows]
+    return d
 
 
 def markdown(q: QualityReport) -> str:
@@ -630,7 +638,8 @@ small{color:#59636e}
 <td class="num">{{ "{:,}".format(r.applies) }}</td>
 <td class="num">{{ "{:,}".format(r.failed) }}</td>
 <td class="num">{{ "%.1f"|format(r.score * 100) }}%</td>
-{% set res = 'pass' if r.passed else ('warn' if r.severity == 'warning' else 'fail') %}
+{% set res = 'pass' if r.passed else ('could not run' if r.error
+   else ('warn' if r.severity == 'warning' else 'fail')) %}
 <td class="{{ 'pass' if r.passed else 'fail' }}">{{ res }}</td></tr>
 {% endfor %}</tbody></table>
 <p><small>A rule's score is the share of the rows it applies to that pass; a dimension's score is
