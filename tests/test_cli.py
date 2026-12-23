@@ -135,3 +135,41 @@ def test_keygen_and_a_release_that_fails_k(tmp_path, capsys):
         "people.deidentification.json",
         "people.deidentification.md",
     ]
+
+
+def test_init_run_and_demo(tmp_path, capsys):
+    project = tmp_path / "p"
+    assert main(["init", str(project)]) == 0
+    assert "Created a govkit project" in capsys.readouterr().out
+    assert main(["run", "--config", str(project / "govkit.yaml"), "--today", "2026-12-22"]) == 0
+    assert "PASS: every gate passed." in capsys.readouterr().out
+    config = project / "govkit.yaml"
+    config.write_text(config.read_text() + "  quality_under: 99.9\n", encoding="utf-8")
+    assert main(["run", "--config", str(config), "--today", "2026-12-22"]) == 1
+    assert "1 gate(s) failed" in capsys.readouterr().err
+    assert main(["run", "--config", str(tmp_path / "none.yaml")]) == 2
+    assert main(["demo", "--out", str(tmp_path / "demo")]) == 0
+    out = capsys.readouterr().out
+    assert "student-services-synthetic | protected-b | 2,500 | 4 warnings | 99.72" in out
+
+
+def test_hook_options(tmp_path, capsys):
+    meta = tmp_path / "metadata"
+    meta.mkdir()
+    starter = SAMPLE.parents[1] / "templates" / "starter"
+    (meta / "x.yaml").write_text((starter / "metadata" / "library_programs.yaml").read_text())
+    (tmp_path / "rules").mkdir()
+    (tmp_path / "rules" / "library_programs.yaml").write_text(
+        (starter / "rules" / "library_programs.yaml").read_text()
+    )
+    # The data is not there: a metadata-only check still passes, and writes no report.
+    assert main(["validate-metadata", str(meta), "--no-report", "--out", str(tmp_path / "r")]) == 1
+    assert main(["validate-metadata", str(meta), "--metadata-only", "--no-report",
+                 "--out", str(tmp_path / "r")]) == 0  # fmt: skip
+    assert not (tmp_path / "r").exists()
+    care = str(SAMPLE / "child_care.csv")
+    enrol = str(SAMPLE / "school_enrolment.csv")
+    assert main(["pii-scan", care, enrol, "--no-report", "--out", str(tmp_path / "r")]) == 0
+    assert capsys.readouterr().out.count("Scanned ") == 2 and not (tmp_path / "r").exists()
+    assert main(["pii-scan", care, enrol, "--truth", "x.json"]) == 2
+    assert "--truth scores one table" in capsys.readouterr().err

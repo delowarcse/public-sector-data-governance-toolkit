@@ -14,12 +14,6 @@ from govkit.io import DataError
 FAIL_LEVELS = {"none": 99, "direct": 3, "sensitive": 2, "quasi": 1, "any": 1}
 
 
-def _add_source(p: argparse.ArgumentParser) -> None:
-    p.add_argument("path", help="a CSV, TSV, Excel, Parquet, DuckDB or SQLite file")
-    p.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
-    p.add_argument("--table", help="table name inside a DuckDB or SQLite file")
-
-
 def _cmd_download(args) -> int:
     from govkit import opendata
 
@@ -63,16 +57,33 @@ def _cmd_pii_scan(args) -> int:
     from govkit import pii
     from govkit.io import read_table
 
-    table = read_table(args.path, sheet=args.sheet, table=args.table)
-    unknown = [c for c in args.allow or [] if c not in table.frame.columns]
+    if args.truth and len(args.paths) > 1:
+        raise ValueError("--truth scores one table: give one path with it")
+    tables = [read_table(p, sheet=args.sheet, table=args.table) for p in args.paths]
+    allow = args.allow or []
+    unknown = [c for c in allow if not any(c in t.frame.columns for t in tables)]
     if unknown:
         raise ValueError(f"--allow names columns that are not in the table: {', '.join(unknown)}")
-    result = pii.scan_frame(table.frame, table.label, allow=args.allow)
+    failed = []
+    for table in tables:
+        worst = _scan_one(pii, table, [c for c in allow if c in table.frame.columns], args)
+        if worst:
+            failed.append(f"{worst} personal information in {table.label}")
+    if failed:
+        sys.stdout.flush()
+        print(f"FAIL: found {'; '.join(failed)} (--fail-on {args.fail_on}). Remove it, or "
+              "mark columns you have reviewed with --allow.", file=sys.stderr)  # fmt: skip
+        return 1
+    return 0
+
+
+def _scan_one(pii, table, allow: list[str], args) -> str | None:
+    """Scan one table and print what was found; the worst kind found, if it breaks the gate."""
+    result = pii.scan_frame(table.frame, table.label, allow=allow)
     evaluation = None
     if args.truth:
         truth_rows, truth_columns = _load_truth(args.truth)
         evaluation = pii.evaluate(result, truth_rows, truth_columns)
-    paths = pii.write_report(result, args.out, evaluation)
     s = result.summary()
     print(f"Scanned {table.label}: {s['rows']:,} rows, {s['columns']} columns, "
           f"{s['cells']:,} filled cells, on this computer: nothing was sent anywhere.")  # fmt: skip
@@ -94,14 +105,11 @@ def _cmd_pii_scan(args) -> int:
               f"{e['text_found']:,} of {e['text_planted']:,} items in text "
               f"(recall {e['text_recall'] * 100:.1f}%); {e['text_false_positives']:,} flagged "
               "that were not planted")  # fmt: skip
-    print("Reports: " + ", ".join(str(p) for p in paths))
+    if not args.no_report:
+        paths = pii.write_report(result, args.out, evaluation)
+        print("Reports: " + ", ".join(str(p) for p in paths))
     worst = s["worst_category"]
-    if worst and pii.CATEGORY_RANK[worst] >= FAIL_LEVELS[args.fail_on]:
-        sys.stdout.flush()
-        print(f"FAIL: found {worst} personal information (--fail-on {args.fail_on}). Remove it, "
-              "or mark columns you have reviewed with --allow.", file=sys.stderr)  # fmt: skip
-        return 1
-    return 0
+    return worst if worst and pii.CATEGORY_RANK[worst] >= FAIL_LEVELS[args.fail_on] else None
 
 
 def _today(text: str | None):
@@ -121,15 +129,17 @@ def _cmd_validate_metadata(args) -> int:
     files = metadata.find_files(args.paths)
     if not files:
         raise ValueError("no .yaml or .yml metadata files found in " + ", ".join(args.paths))
-    results = metadata.validate_many(files, today=_today(args.today))
+    results = metadata.validate_many(files, today=_today(args.today),
+                                     read_data=not args.metadata_only)  # fmt: skip
     for r in results:
         status = "pass" if r.ok else "FAIL"
         print(f"{status}  {r.path}: {len(r.errors)} errors, {len(r.warnings)} warnings")
         for c in r.checks:
             where = f" {c.where}:" if c.where else ""
             print(f"      {c.code} {c.severity}{where} {c.message}")
-    paths = metadata.write_report(results, args.out)
-    print("Reports: " + ", ".join(str(p) for p in paths))
+    if not args.no_report:
+        paths = metadata.write_report(results, args.out)
+        print("Reports: " + ", ".join(str(p) for p in paths))
     failed = [r for r in results if r.errors or (args.strict and r.warnings)]
     if failed:
         sys.stdout.flush()
@@ -304,6 +314,42 @@ def _cmd_pia_draft(args) -> int:
     return 0
 
 
+def _report_run(r) -> int:
+    from govkit import run
+
+    print(run.summary_markdown(r).rstrip())
+    if not r.ok:
+        sys.stdout.flush()
+        print(f"FAIL: {len(r.failures)} gate(s) failed; see {r.out / 'summary.md'}",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    return 0
+
+
+def _cmd_run(args) -> int:
+    from govkit import run
+
+    return _report_run(run.run(args.config, out=args.out, today=_today(args.today)))
+
+
+def _cmd_init(args) -> int:
+    from govkit import project
+
+    files = project.init(args.folder)
+    print(f"Created a govkit project in {args.folder} ({len(files)} files). Next:")
+    print(f"  cd {args.folder}")
+    print("  govkit run")
+    print("Then open outputs/catalogue/index.html, and read README.md to add your own data.")
+    return 0
+
+
+def _cmd_demo(args) -> int:
+    from govkit import project
+
+    print(f"Laying out the demo in {args.out}: four datasets, synthetic data and a new key...")
+    return _report_run(project.demo(args.out))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="govkit", description=__doc__)
     p.add_argument("--version", action="version", version=f"govkit {__version__}")
@@ -322,9 +368,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=2026)
     s.set_defaults(func=_cmd_synth)
 
-    ps = sub.add_parser("pii-scan", help="find personal information in a table")
-    _add_source(ps)
+    ps = sub.add_parser("pii-scan", help="find personal information in tables")
+    ps.add_argument("paths", nargs="+", metavar="path",
+                    help="CSV, TSV, Excel, Parquet, DuckDB or SQLite files")  # fmt: skip
+    ps.add_argument("--sheet", help="Excel sheet name (default: the first sheet)")
+    ps.add_argument("--table", help="table name inside a DuckDB or SQLite file")
     ps.add_argument("--out", default="outputs/pii", help="folder for the reports")
+    ps.add_argument("--no-report", action="store_true", help="print the findings only")
     ps.add_argument("--allow", action="append", metavar="COLUMN",
                     help="a column reviewed and cleared for release (repeatable)")  # fmt: skip
     ps.add_argument(
@@ -341,6 +391,9 @@ def build_parser() -> argparse.ArgumentParser:
     vm.add_argument("--out", default="outputs/metadata", help="folder for the reports")
     vm.add_argument("--strict", action="store_true", help="fail on warnings too")
     vm.add_argument("--today", help="check dates as of this day (YYYY-MM-DD)")
+    vm.add_argument("--no-report", action="store_true", help="print the checks only")
+    vm.add_argument("--metadata-only", action="store_true",
+                    help="check the metadata without reading the data it describes")  # fmt: skip
     vm.set_defaults(func=_cmd_validate_metadata)
 
     sc = sub.add_parser("schema", help="write the metadata standard as a JSON Schema")
@@ -394,6 +447,20 @@ def build_parser() -> argparse.ArgumentParser:
     pd_.add_argument("--out", default="outputs/pia", help="folder for the draft")
     pd_.add_argument("--today", help="date the draft as this day (YYYY-MM-DD)")
     pd_.set_defaults(func=_cmd_pia_draft)
+
+    ru = sub.add_parser("run", help="every check on every dataset in a config, then the catalogue")
+    ru.add_argument("--config", default="govkit.yaml", help="the run file (default: govkit.yaml)")
+    ru.add_argument("--out", help="folder for everything (default: the config's out)")
+    ru.add_argument("--today", help="check dates as of this day (default: the config's today)")
+    ru.set_defaults(func=_cmd_run)
+
+    it = sub.add_parser("init", help="start a project: a working example and blank templates")
+    it.add_argument("folder", nargs="?", default="my-catalogue")
+    it.set_defaults(func=_cmd_init)
+
+    dm = sub.add_parser("demo", help="lay out the demo catalogue and run everything on it")
+    dm.add_argument("--out", default="govkit-demo", help="folder for the demo")
+    dm.set_defaults(func=_cmd_demo)
     return p
 
 

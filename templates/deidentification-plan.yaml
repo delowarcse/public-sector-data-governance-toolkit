@@ -1,0 +1,47 @@
+# De-identification plan template. Name it in the dataset's metadata
+# (deidentification: ../deid/my_dataset.yaml) and run
+#
+#     govkit deidentify metadata/my_dataset.yaml
+#
+# The plan is the record of what was done to the data before it left the
+# program, so write it for the privacy office as much as for govkit.
+
+# Who receives the de-identified data, and what for.
+purpose: ""
+# The secret for pseudonyms, relative to this file. Create it once with
+# `govkit keygen <path>`; keep it with the data custodian and out of version
+# control. Needed only if a field is pseudonymized.
+key_file: ../keys/pseudonym.key
+# Fields an outsider could match against other sources (birth date, gender,
+# postal code, and the like). Each must be kept or generalized below.
+quasi_identifiers: []
+# Fields whose values must not be learnable from a group (health, disability).
+sensitive: []
+# Every combination of quasi-identifier values must be shared by at least k
+# records. Records in smaller groups are suppressed, up to max_suppression of
+# them; beyond that govkit generalizes further, one field at a time.
+k: 5
+max_suppression: 0.05
+# What happens to a field the plan does not name: keep, drop, or leave this
+# out so that every field must be named (the safest choice).
+# default: drop
+fields:
+  # One entry per field. Actions:
+  #   keep                         unchanged
+  #   drop                         left out
+  #   pseudonymize                 replaced by a keyed pseudonym (the same input
+  #                                always gets the same pseudonym)
+  #   mask                         shape kept, content hidden (***-***-0199)
+  #   redact                       personal information in free text replaced
+  #                                by its type, such as [PHONE]
+  #   {generalize: <level>}        made coarser: month, year, 5 years or
+  #                                10 years for dates; fsa (3 characters),
+  #                                2 characters or 1 character for postal codes;
+  #                                band of 5, band of 10 or band of 20 for numbers
+  # Any action can take rename: <new name>.
+  record_id: drop
+  client_id: pseudonymize
+  name: drop
+  date_of_birth: {generalize: year, rename: birth_year}
+  postal_code: {generalize: fsa, rename: postal_area}
+  notes: redact

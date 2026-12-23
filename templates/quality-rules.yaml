@@ -1,0 +1,103 @@
+# Quality rules template. Name this file in the dataset's metadata
+# (quality_rules: ../rules/my_dataset.yaml) and run
+#
+#     govkit quality metadata/my_dataset.yaml
+#
+# Every rule needs an id, a dimension (completeness, validity, uniqueness,
+# consistency or timeliness), a check and a description written for the
+# people who will read the report. A rule passes when the share of rows that
+# pass reaches its threshold (default 1.0, every row). severity: warning
+# reports a shortfall without counting it as a failure.
+
+# Also check what the metadata declares: required fields are filled in,
+# values match their type and allowed values, unique fields are unique.
+from_metadata: true
+# (optional) Judge dates as of this day instead of the metadata's modified date.
+# as_of: 2026-12-31
+rules:
+  - id: email-filled
+    dimension: completeness
+    check: not_null
+    description: Almost every record has an e-mail address.
+    column: email
+    threshold: 0.98
+  - id: one-row-per-case
+    dimension: uniqueness
+    check: unique
+    description: No two rows describe the same case on the same day.
+    columns: [case_id, event_date]
+  - id: status-known
+    dimension: validity
+    check: allowed_values
+    description: Status is one of the values the system offers.
+    column: status
+    values: [open, closed, on hold]
+  - id: postal-code-format
+    dimension: validity
+    check: pattern
+    description: Postal codes look like T5K 2J1.
+    column: postal_code
+    pattern: "[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z] ?[0-9][ABCEGHJ-NPRSTV-Z][0-9]"
+  - id: age-plausible
+    dimension: validity
+    check: between
+    description: Ages are between 0 and 120.
+    column: age
+    min: 0
+    max: 120
+  - id: amount-is-a-number
+    dimension: validity
+    check: type
+    description: Amounts are numbers.
+    column: amount
+    type: number           # integer, number, boolean or date (add format for dates)
+  - id: closed-after-opened
+    dimension: consistency
+    check: compare
+    description: A case closes on or after the day it opens.
+    left: closed_date
+    op: ">="               # one of = != < <= > >=
+    right: opened_date
+  - id: closed-has-reason
+    dimension: consistency
+    check: required_if
+    description: Every closed case gives a reason.
+    column: close_reason
+    when: {column: status, equals: closed}
+  - id: open-has-no-close-date
+    dimension: consistency
+    check: empty_if
+    description: An open case has no close date.
+    column: closed_date
+    when: {column: status, in: [open, on hold]}
+  - id: one-name-per-office
+    dimension: consistency
+    check: determines
+    description: Each office code goes with one office name.
+    key: office_code
+    column: office_name
+  - id: total-adds-up
+    dimension: consistency
+    check: row_sum
+    description: The total equals the sum of its parts.
+    columns: [part_a, part_b, part_c]
+    total: total
+  - id: totals-match-summary
+    dimension: consistency
+    check: matches_totals
+    description: Counts added up by region equal the regional summary's counts.
+    key: region
+    columns: [count]
+    other: ../metadata/regional_summary.yaml   # the other dataset's metadata file
+    other_key: Region
+  - id: data-is-recent
+    dimension: timeliness
+    check: freshness
+    description: The newest record is no more than 31 days older than the extract.
+    column: event_date
+    max_age_days: 31
+  - id: no-future-dates
+    dimension: validity
+    check: not_future
+    description: No event is dated after the extract.
+    column: event_date

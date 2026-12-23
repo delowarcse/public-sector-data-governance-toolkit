@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description or title }}">
+<link rel="stylesheet" href="catalogue.css">
+<link rel="alternate" type="application/ld+json" href="catalogue.jsonld" title="DCAT catalogue">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+</head>
+<body>
+<a class="skip" href="#datasets">Skip to the datasets</a>
+<header class="site">
+  <h1>{{ title }}</h1>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+  <p class="small">Built {{ generated }} by govkit {{ version }} from {{ records|length }} metadata
+  files. Each dataset's page has its data dictionary, quality scores and metadata checks.</p>
+</header>
+<main>
+  <div class="tiles" aria-label="Catalogue at a glance">
+    <div class="tile"><div class="label">Datasets</div><div class="value">{{ records|length }}</div></div>
+    <div class="tile"><div class="label">Fields described</div><div class="value">{{ "{:,}".format(totals.fields) }}</div></div>
+    <div class="tile"><div class="label">Quality rules run</div><div class="value">{{ "{:,}".format(totals.rules) }}</div></div>
+    <div class="tile"><div class="label">Metadata</div><div class="value">{{ totals.passing }} / {{ records|length }}</div><div class="note">datasets with no errors</div></div>
+  </div>
+
+  <form class="filters" role="search" onsubmit="return false">
+    <label>Search titles, descriptions and keywords
+      <input id="q" type="search" placeholder="for example: enrolment">
+    </label>
+    <label>Classification
+      <select id="cls">
+        <option value="">Any</option>
+        {% for c in classifications %}<option value="{{ c }}">{{ labels[c] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Theme
+      <select id="theme">
+        <option value="">Any</option>
+        {% for t in themes %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <span id="count" aria-live="polite">{{ records|length }} datasets</span>
+  </form>
+
+  <ul class="cards" id="datasets">
+  {% for r in records %}{% set md = r.md %}
+    <li class="card" data-text="{{ r.search_text }}" data-cls="{{ md.classification }}" data-theme="{{ md.theme }}">
+      <h2><a href="datasets/{{ md.id }}.html">{{ md.title }}</a></h2>
+      <p class="desc">{{ md.description }}</p>
+      <p class="meta"><span>{{ md.publisher }}</span><span>{{ updated.get(md.update_frequency, md.update_frequency) }}</span><span>last modified {{ md.modified }}</span></p>
+      <p>
+        <span class="badge {{ md.classification }}">{{ labels[md.classification] }}</span>
+        <span class="badge">{{ md.access|capitalize }} access</span>
+        {% if md.contains_personal_information %}<span class="badge pi">Personal information</span>{% endif %}
+      </p>
+      <dl class="facts-row">
+        <div><dt>Quality score</dt><dd>{{ r.quality.score if r.quality and r.quality.score is not none else "not run" }}{% if r.quality and r.quality.score is not none %} / 100{% endif %}</dd></div>
+        <div><dt>Metadata checks</dt><dd><span class="status {{ r.status_class }}">{{ r.status_text }}</span></dd></div>
+        <div><dt>Fields</dt><dd>{{ md.fields|length }}</dd></div>
+        {% if r.rows is not none %}<div><dt>Rows</dt><dd>{{ "{:,}".format(r.rows) }}</dd></div>{% endif %}
+      </dl>
+    </li>
+  {% endfor %}
+  </ul>
+  <p id="none" hidden>No dataset matches. Clear the search to see them all.</p>
+</main>
+<footer class="site">
+  <p>The same catalogue in DCAT, for harvesting by other catalogues: <a href="catalogue.jsonld">catalogue.jsonld</a>.
+  Quality scores are the mean of five dimensions (completeness, validity, uniqueness, consistency,
+  timeliness), each the mean of its rules' pass rates.</p>
+</footer>
+<script>
+// Filtering only hides cards: with scripts off, every dataset is still listed.
+(function () {
+  var q = document.getElementById("q"), cls = document.getElementById("cls"),
+      theme = document.getElementById("theme"), count = document.getElementById("count"),
+      none = document.getElementById("none"),
+      cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  function update() {
+    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    cards.forEach(function (c) {
+      var ok = words.every(function (w) { return c.dataset.text.indexOf(w) >= 0; }) &&
+               (!cls.value || c.dataset.cls === cls.value) &&
+               (!theme.value || c.dataset.theme === theme.value);
+      c.hidden = !ok;
+      if (ok) { shown += 1; }
+    });
+    count.textContent = shown + (shown === 1 ? " dataset" : " datasets");
+    none.hidden = shown > 0;
+  }
+  [q, cls, theme].forEach(function (el) { el.addEventListener("input", update); });
+})();
+</script>
+</body>
+</html>

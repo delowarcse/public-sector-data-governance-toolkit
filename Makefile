@@ -26,7 +26,6 @@ data:  ## the full open datasets
 	govkit download
 
 full: data  ## every check on the full open data
-	govkit synth
 	govkit run --config examples/full/govkit.yaml
 
 notebooks:  ## re-run the data literacy notebooks

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ md.title }} | {{ title }}</title>
+<meta name="description" content="{{ md.description }}">
+<link rel="stylesheet" href="../catalogue.css">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+</head>
+<body>
+<a class="skip" href="#about">Skip to the details</a>
+<header class="site">
+  <p class="crumb"><a href="../index.html">{{ title }}</a></p>
+  <h1>{{ md.title }}</h1>
+  <p>
+    <span class="badge {{ md.classification }}">{{ labels[md.classification] }}</span>
+    <span class="badge">{{ md.access|capitalize }} access</span>
+    {% if md.contains_personal_information %}<span class="badge pi">Personal information</span>{% endif %}
+  </p>
+  <p>{{ md.description }}</p>
+</header>
+<main>
+  <div class="tiles" aria-label="This dataset at a glance">
+    <div class="tile"><div class="label">Rows</div><div class="value">{{ "{:,}".format(r.rows) if r.rows is not none else "-" }}</div></div>
+    <div class="tile"><div class="label">Fields</div><div class="value">{{ md.fields|length }}</div></div>
+    <div class="tile"><div class="label">Quality score</div><div class="value">{{ q.score if q and q.score is not none else "-" }}</div><div class="note">{% if q %}out of 100, from {{ q.rules|length }} rules{% else %}not run{% endif %}</div></div>
+    <div class="tile"><div class="label">Metadata checks</div><div class="value"><span class="status {{ r.status_class }}">{{ r.status_text }}</span></div></div>
+  </div>
+
+  <section id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About this dataset</h2>
+    <dl class="facts">
+      <dt>Identifier</dt><dd><code>{{ md.id }}</code></dd>
+      <dt>Publisher</dt><dd>{{ md.publisher }}</dd>
+      <dt>Contact</dt><dd>{{ md.contact.name }}, <a href="mailto:{{ md.contact.email }}">{{ md.contact.email }}</a></dd>
+      <dt>Owner (accountable)</dt><dd>{{ md.roles.owner }}</dd>
+      <dt>Steward</dt><dd>{{ md.roles.steward }}</dd>
+      <dt>Custodian</dt><dd>{{ md.roles.custodian }}</dd>
+      <dt>Theme</dt><dd>{{ md.theme }}</dd>
+      <dt>Keywords</dt><dd>{{ md.keywords|join(", ") }}</dd>
+      <dt>Licence</dt><dd>{% if md.licence %}{% if md.licence.url %}<a href="{{ md.licence.url }}">{{ md.licence.name }}</a>{% else %}{{ md.licence.name }}{% endif %}{% else %}None (not open data){% endif %}</dd>
+      <dt>Updated</dt><dd>{{ updated.get(md.update_frequency, md.update_frequency)|capitalize }}; issued {{ md.issued }}, last modified {{ md.modified }}</dd>
+      {% if md.temporal_coverage %}<dt>Period covered</dt><dd>{{ md.temporal_coverage.start or "?" }} to {{ md.temporal_coverage.end or "?" }}</dd>{% endif %}
+      {% if md.spatial_coverage %}<dt>Area covered</dt><dd>{{ md.spatial_coverage }}</dd>{% endif %}
+      <dt>Language</dt><dd>{{ md.language|join(", ") }}</dd>
+      {% if md.landing_page %}<dt>Landing page</dt><dd><a href="{{ md.landing_page }}">{{ md.landing_page }}</a></dd>{% endif %}
+      {% if md.distribution.download_url %}<dt>Download</dt><dd><a href="{{ md.distribution.download_url }}">{{ md.distribution.format or "file" }}</a></dd>{% endif %}
+      <dt>Retention</dt><dd>{{ md.retention.period }} ({{ md.retention.schedule }}); then {{ md.retention.disposition }}</dd>
+      <dt>Lineage</dt><dd>{{ md.lineage }}</dd>
+    </dl>
+  </section>
+
+  {% if md.contains_personal_information %}
+  <section aria-labelledby="pi-h">
+    <h2 id="pi-h">Personal information</h2>
+    {% set p = md.personal_information %}
+    {% if p %}
+    <dl class="facts">
+      <dt>Purpose</dt><dd>{{ p.purpose }}</dd>
+      <dt>Legal authority</dt><dd>{{ p.legal_authority }}</dd>
+      <dt>Privacy impact assessment</dt><dd>{{ p.pia.status }}{% if p.pia.reference %} ({{ p.pia.reference }}){% endif %}</dd>
+      <dt>Shared with</dt><dd>{{ p.shared_with|join("; ") if p.shared_with else "No one outside the program" }}</dd>
+    </dl>
+    {% endif %}
+    {% if m %}
+    <p>{{ m.fields|selectattr("personal_information")|list|length }} of {{ m.fields|length }} fields hold personal
+    information{% if m.without_purpose %}; {{ m.without_purpose|length }} have no recorded purpose{% else %}, each with a recorded purpose{% endif %}.
+    {% if m.unique_on_quasi is not none %}Together, {{ m.quasi_identifiers|join(", ") }} single out
+    {{ "%.1f"|format(m.unique_on_quasi * 100) }}% of records.{% endif %}</p>
+    {% endif %}
+    {% if d and d.kanon %}{% set k = d.kanon %}
+    <p>De-identified release: k-anonymity with k = {{ k.k }} on {{ k.quasi_identifiers|join(", ") }}
+    <span class="status {{ 'pass' if k.achieved else 'fail' }}">{{ "met" if k.achieved else "not met" }}</span>;
+    {{ "{:,}".format(k.suppressed_rows) }} records ({{ "%.1f"|format(k.suppressed_share * 100) }}%) suppressed,
+    {{ "{:,}".format(d.rows_out) }} rows released.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if q %}
+  <section aria-labelledby="q-h">
+    <h2 id="q-h">Data quality</h2>
+    <p>{{ q.score }} out of 100 from {{ q.rules|length }} rules on {{ "{:,}".format(q.rows) }} rows, as of {{ q.as_of }}.
+    {% if q.failed %}{{ q.failed|length }} rules fall short.{% else %}Every rule passes.{% endif %}</p>
+    <div class="table-wrap"><table>
+      <caption>Score by dimension (the mean of each dimension's rules)</caption>
+      <thead><tr><th scope="col">Dimension</th><th scope="col" class="num">Score</th><th scope="col" class="num">Rules</th></tr></thead>
+      <tbody>
+      {% for dim, score in q.dimensions.items() %}
+        <tr><td>{{ dim|capitalize }}</td><td class="num">{{ score }}</td><td class="num">{{ q.rules|selectattr("dimension", "equalto", dim)|list|length }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if q.failed %}
+    <div class="table-wrap"><table>
+      <caption>Rules that fall short</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">What it checks</th><th scope="col" class="num">Rows failing</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      {% for x in q.failed %}
+        <tr><td><code>{{ x.id }}</code></td><td>{{ x.description }}</td>
+        <td class="num">{% if x.error %}-{% else %}{{ "{:,}".format(x.failed) }} of {{ "{:,}".format(x.applies) }}{% endif %}</td>
+        <td>{% if x.error %}<span class="status fail">could not run</span>{% elif x.severity == "warning" %}<span class="status warn">warning</span>{% else %}<span class="status fail">fail</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="m-h">
+    <h2 id="m-h">Metadata checks</h2>
+    {% if v is none %}<p>Not checked.</p>
+    {% elif not v.checks %}<p><span class="status pass">pass</span> The metadata follows the standard and matches the data.</p>
+    {% else %}
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Where</th><th scope="col">Finding</th><th scope="col">Severity</th></tr></thead>
+      <tbody>
+      {% for c in v.checks %}
+        <tr><td><code>{{ c.code }}</code></td><td><code>{{ c.where }}</code></td><td>{{ c.message }}</td>
+        <td><span class="status {{ 'fail' if c.severity == 'error' else 'warn' }}">{{ c.severity }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="f-h">
+    <h2 id="f-h">Data dictionary</h2>
+    {% if not show_examples %}<p class="small">Example values are not shown because this dataset is not public.</p>{% endif %}
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Values</th>
+      <th scope="col" class="num">Missing</th><th scope="col">Personal information</th>{% if show_examples %}<th scope="col">Example</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for e in entries %}
+        <tr><td><code>{{ e.field }}</code>{% if not e.in_data %}<br><span class="small">described, not in the data</span>{% endif %}</td>
+        <td>{{ e.type }}{% if e.unit %} ({{ e.unit }}){% endif %}</td>
+        <td>{{ e.description }}{% if e.note %}<br><span class="small">{{ e.note }}</span>{% endif %}</td>
+        <td>{{ e.values }}</td>
+        <td class="num">{{ "%.1f"|format(e.missing_share * 100) }}%</td>
+        <td>{% if e.personal_information and e.personal_information != "none" %}{{ e.personal_information }}{% if e.purpose %}<br><span class="small">Purpose: {{ e.purpose }}</span>{% endif %}{% else %}-{% endif %}</td>
+        {% if show_examples %}<td>{{ e.example }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<footer class="site">
+  <p><a href="../index.html">Back to the catalogue</a>. Built {{ generated }} by govkit {{ version }}.</p>
+</footer>
+</body>
+</html>

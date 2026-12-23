@@ -1,0 +1,26 @@
+# govkit run --config examples/full/govkit.yaml
+#
+# The same metadata and rules as the demo, run on the full open datasets
+# instead of the samples. Download them first:
+#
+#     govkit download
+#
+# The synthetic dataset is left out: it is the same in the demo.
+title: Open data catalogue (full files)
+description: >
+  Full copies of three open datasets published by the Government of Alberta
+  under the Open Government Licence - Alberta.
+metadata:
+  - ../demo/metadata/school_enrolment.yaml
+  - ../demo/metadata/authority_enrolment.yaml
+  - ../demo/metadata/child_care.yaml
+out: ../../outputs/full
+today: 2026-12-22
+# Each dataset's metadata points at its sample; these point the run at the full files.
+data_paths:
+  school-enrolment-2025-2026: ../../data/raw/school_enrolment.csv
+  authority-enrolment-2025-2026: ../../data/raw/authority_enrolment.csv
+  child-care-programs-2026-09: ../../data/raw/child_care.csv
+fail_on:
+  metadata: errors
+  quality_under: 95

@@ -527,11 +527,13 @@ def run_for_metadata(
     rules_path: str | Path | None = None,
     as_of: dt.date | None = None,
     data_paths: dict[str, Path] | None = None,
+    frame: pd.DataFrame | None = None,
 ) -> QualityReport:
     """Run a dataset's rules: the rules file its metadata names (or the one given).
 
     `data_paths` maps dataset ids to other copies of their data, so the same
     metadata and rules can check the full files as well as the samples.
+    `frame` is the data, when the caller has already read it.
     """
     md_path = Path(md_path)
     md = load_metadata(md_path)
@@ -540,10 +542,11 @@ def run_for_metadata(
     )  # fmt: skip
     rf = load_rules(rules_path) if rules_path else RuleFile()
     rules = (rules_from_metadata(md) if rf.from_metadata else []) + rf.rules
-    table = read_table(data_path(md_path, md, data_paths), sheet=md.distribution.sheet,
-                       table=md.distribution.table)  # fmt: skip
+    if frame is None:
+        frame = read_table(data_path(md_path, md, data_paths), sheet=md.distribution.sheet,
+                           table=md.distribution.table).frame  # fmt: skip
     base = rules_path.parent if rules_path else md_path.parent
-    return run(table.frame, rules, md, as_of or rf.as_of, base, data_paths=data_paths)
+    return run(frame, rules, md, as_of or rf.as_of, base, data_paths=data_paths)
 
 
 # --------------------------------------------------------------------------

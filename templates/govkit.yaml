@@ -1,0 +1,24 @@
+# govkit run configuration: every option. Paths are relative to this file.
+#
+#     govkit run --config govkit.yaml
+
+title: Data catalogue
+description: ""
+# Metadata files, or folders of them.
+metadata: [metadata]
+# Where the reports and the catalogue go.
+out: outputs
+# (optional) Judge staleness as of this day, so results can be reproduced.
+# today: 2026-12-31
+# (optional) Point datasets at other copies of their data, by dataset id,
+# such as full files instead of samples.
+data_paths: {}
+# The steps to run, in this order. Leave out the ones you do not need.
+steps: [validate, dictionary, quality, pii, minimize, deidentify, pia, catalogue]
+# (optional) Where the catalogue will be published, for links in its DCAT file.
+base_url: ""
+# When the run fails (exit status 1), for CI jobs.
+fail_on:
+  metadata: errors        # errors, warnings or never
+  quality_under: null     # a score from 0 to 100, or null for no bar
+  k_anonymity: true       # fail when a de-identified release misses its k

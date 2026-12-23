@@ -1,0 +1,41 @@
+program_id,branch,program,audience,delivery,start_date,end_date,sessions,registered,average_attendance
+LP-001,West,Story time,children,in person,2026-08-19,2026-10-14,9,23,19.8
+LP-002,West,Homework help,children,in person,2026-01-18,2026-02-22,6,13,7.2
+LP-003,South,Coding club,teens,in person,2026-02-05,2026-04-16,11,8,5.4
+LP-004,South,Book club,adults,in person,2026-06-26,2026-07-31,6,30,22.6
+LP-005,East,Conversation circle,adults,in person,2026-05-07,2026-07-23,12,26,20.8
+LP-006,Central,Tech help,seniors,online,2026-04-26,2026-05-24,5,27,21.5
+LP-007,South,Story time,children,in person,2026-04-21,2026-05-12,4,9,6.6
+LP-008,South,Homework help,children,in person,2026-07-21,2026-09-15,9,17,12.7
+LP-009,Central,Coding club,teens,in person,2026-08-31,2026-09-21,4,8,6.6
+LP-010,Central,Book club,adults,online,2026-06-27,2026-08-08,7,18,15.9
+LP-011,West,Conversation circle,adults,in person,2026-05-13,2026-06-17,6,30,22.6
+LP-012,,Tech help,seniors,in person,2026-06-23,2026-08-18,9,7,4.1
+LP-013,West,Story time,children,in person,2026-06-28,2026-08-16,8,21,14.6
+LP-014,North,Homework help,children,online,2026-01-30,2026-02-20,4,22,14.9
+LP-015,North,Coding club,teens,in person,2026-04-06,2026-06-15,11,16,15.1
+LP-016,East,Book club,adults,online,2026-04-20,2026-06-15,9,17,13.9
+LP-017,North,Conversation circle,adults,online,2026-05-19,2026-06-30,7,14,10.0
+LP-018,North,Tech help,seniors,in person,2026-04-12,2026-06-28,12,29,23.7
+LP-019,East,Story time,children,in person,2026-05-04,2026-07-13,11,8,4.8
+LP-020,West,Homework help,children,online,2026-04-30,2026-07-16,12,21,16.3
+LP-021,West,Coding club,teens,online,2026-05-20,2026-06-17,5,24,18.5
+LP-022,East,Book club,adults,in person,2026-04-05,2026-06-14,11,30,23.3
+LP-023,North,Conversation circle,adults,in person,2026-08-28,2026-10-09,7,11,6.2
+LP-024,South,Tech help,seniors,in person,2026-05-21,2026-07-09,8,25,17.0
+LP-025,North,Story time,children,online,2026-01-18,2026-02-08,4,24,13.5
+LP-026,East,Homework help,children,in person,2026-04-14,2026-06-30,12,8,5.8
+LP-027,North,Coding club,teens,in person,2026-04-19,2026-06-28,11,23,18.1
+LP-028,South,Book club,adults,in person,2026-09-11,2026-07-31,7,28,24.0
+LP-029,West,Conversation circle,adults,in person,2026-09-01,2026-09-29,5,16,8.8
+LP-030,Central,Tech help,seniors,in person,2026-07-02,2026-09-10,11,22,15.8
+LP-031,East,Story time,children,in person,2026-08-25,2026-09-15,4,27,23.4
+LP-032,North,Homework help,children,in person,2026-01-25,2026-03-29,10,11,6.9
+LP-033,North,Coding club,teens,in person,2026-01-30,2026-02-27,5,15,13.9
+LP-034,North,Book club,adults,in person,2026-08-29,2026-10-10,7,9,8.4
+LP-035,South,Conversation circle,adults,in person,2026-02-22,2026-05-10,12,9,6.8
+LP-036,South,Tech help,seniors,in person,2026-07-08,2026-09-09,10,20,14.4
+LP-037,West,Story time,children,in person,2026-04-04,2026-05-16,7,23,13.3
+LP-038,West,Homework help,children,in person,2026-02-13,2026-04-03,8,19,12.4
+LP-039,East,Coding club,teens,in person,2026-06-17,2026-08-19,10,13,10.4
+LP-040,North,Book club,adults,online,2026-03-17,2026-04-21,6,21,13.3

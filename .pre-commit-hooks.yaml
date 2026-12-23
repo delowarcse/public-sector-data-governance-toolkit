@@ -1,0 +1,29 @@
+# Hooks for pre-commit (https://pre-commit.com). To use them, add this to a
+# repository's .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/delowarcse/public-sector-data-governance-toolkit
+#       rev: v0.1.0
+#       hooks:
+#         - id: govkit-metadata
+#         - id: govkit-pii
+#
+# Both run on the computer making the commit; nothing is sent anywhere.
+- id: govkit-metadata
+  name: govkit metadata check
+  description: Check changed metadata files against the govkit standard and the data they describe.
+  entry: govkit validate-metadata --no-report
+  language: python
+  files: (^|/)metadata/.+\.ya?ml$
+- id: govkit-metadata-only
+  name: govkit metadata check (without the data)
+  description: Check changed metadata files against the standard, for repositories that keep the data elsewhere.
+  entry: govkit validate-metadata --no-report --metadata-only
+  language: python
+  files: (^|/)metadata/.+\.ya?ml$
+- id: govkit-pii
+  name: govkit personal information scan
+  description: Stop data files that hold direct identifiers (names, e-mail addresses, phone or health numbers) from being committed.
+  entry: govkit pii-scan --fail-on direct --no-report
+  language: python
+  files: \.(csv|tsv|tab|xlsx|xlsm|xls|parquet|pq)$

@@ -509,12 +509,16 @@ def _check_metadata(md: DatasetMetadata, today: dt.date, out: list[Check]) -> No
 
 
 def validate(
-    path: str | Path, today: dt.date | None = None, data_path: str | Path | None = None
+    path: str | Path,
+    today: dt.date | None = None,
+    data_path: str | Path | None = None,
+    read_data: bool = True,
 ) -> Validation:
     """Check one metadata file against the standard and against the data it describes.
 
     `data_path` checks another copy of the data (the full file, say) instead of
-    the one the metadata names.
+    the one the metadata names. With `read_data` False only the metadata is
+    checked, for repositories that hold metadata but keep the data elsewhere.
     """
     today = today or dt.date.today()
     path = Path(path)
@@ -536,7 +540,9 @@ def validate(
                 )
             )
     data_path = Path(data_path) if data_path else v.data_path()
-    if data_path is None:
+    if not read_data:
+        pass
+    elif data_path is None:
         v.checks.append(
             Check(
                 "M002",
@@ -602,6 +608,7 @@ def validate_many(
     paths: list[str | Path],
     today: dt.date | None = None,
     data_paths: dict[str, Path] | None = None,
+    read_data: bool = True,
 ) -> list[Validation]:
     results = []
     for p in find_files(paths):
@@ -611,7 +618,7 @@ def validate_many(
                 other = data_paths.get(load(p).id)
             except MetadataError:
                 other = None
-        results.append(validate(p, today, other))
+        results.append(validate(p, today, other, read_data))
     by_id: dict[str, list[Validation]] = {}
     for r in results:
         if r.metadata:

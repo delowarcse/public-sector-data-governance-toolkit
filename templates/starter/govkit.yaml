@@ -1,0 +1,16 @@
+# govkit run reads this file. Paths are relative to it.
+#
+#     govkit run
+#
+# runs every check on every dataset described in metadata/, writes the
+# reports to outputs/, and builds the catalogue at outputs/catalogue/index.html.
+title: Our data catalogue
+description: Datasets described by our team, with their quality checked on every run.
+metadata: metadata
+out: outputs
+fail_on:
+  # Fail the run (exit status 1) when a metadata file has errors. Use
+  # "warnings" to be stricter, or "never" while you are getting started.
+  metadata: errors
+  # Fail when any dataset's quality score is below this. Leave it out at first.
+  # quality_under: 95

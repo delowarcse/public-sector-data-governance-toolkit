@@ -52,11 +52,12 @@ Issues = "https://github.com/delowarcse/public-sector-data-governance-toolkit/is
 [tool.hatch.build.targets.wheel]
 packages = ["src/govkit"]
 
-# govkit demo needs the demo catalogue and the bundled samples when the
-# package is installed from PyPI rather than run from a clone.
+# govkit demo and govkit init need the demo catalogue, the samples and the
+# templates when the package is installed from PyPI rather than run from a clone.
 [tool.hatch.build.targets.wheel.force-include]
 "examples/demo" = "govkit/_demo/examples/demo"
 "data/sample" = "govkit/_demo/data/sample"
+"templates" = "govkit/_templates"
 
 [tool.ruff]
 line-length = 100

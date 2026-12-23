@@ -1,0 +1,91 @@
+# Metadata template: one file per dataset. Every key is listed; the ones
+# marked (optional) can be deleted. Blank values ("") fail validation on
+# purpose, so nothing is published half filled in. Check a file with
+#
+#     govkit validate-metadata metadata/my_dataset.yaml
+#
+# The standard is also available as a JSON Schema: govkit schema --out schema.json
+
+# A short, permanent identifier: lower-case letters, digits, "-" and "_".
+id: ""
+title: ""
+# What one row is, what the data covers, and what it is for. Plain language.
+description: ""
+keywords: [""]
+# A broad subject, such as Education, Health or Transportation.
+theme: ""
+# The organization responsible for the data.
+publisher: ""
+# Where questions go. A shared mailbox outlasts a person.
+contact:
+  name: ""
+  email: ""
+# Who is who. Write roles, not names: roles survive staff changes.
+roles:
+  owner: ""       # accountable for the data and decisions about it
+  steward: ""     # looks after its meaning, quality and documentation
+  custodian: ""   # runs the systems that hold it
+# public, protected-a, protected-b or protected-c (your security classification).
+classification: ""
+# open (anyone), restricted (approved people) or internal (staff).
+access: ""
+# true if any field, or any free text, holds information about an identifiable person.
+contains_personal_information: false
+# Needed when contains_personal_information is true.
+personal_information:
+  purpose: ""            # why the program collects it
+  legal_authority: ""    # the authority for collecting it, as your privacy office states it
+  pia:
+    status: not-started  # not-started, in-progress, completed or not-required
+    # reference: PIA-2026-01   # (optional) the assessment's file number
+  shared_with: []        # (optional) who it is disclosed to outside the program
+# Needed for open data. (optional for other data)
+licence:
+  name: ""
+  url: ""
+# landing_page: https://   # (optional) the page people read about the data on
+# daily, weekly, monthly, quarterly, semiannual, annual, irregular, continuous or one-time.
+update_frequency: ""
+issued: 2026-01-01       # when it was first published or created (YYYY-MM-DD)
+modified: 2026-01-01     # when it last changed
+temporal_coverage:       # (optional) the period the data describes
+  start: 2026-01-01
+  end: 2026-12-31
+spatial_coverage: ""     # (optional) the area the data describes
+language: [en]
+# How long it is kept, under which records schedule, and what happens after.
+retention:
+  schedule: ""
+  period: ""
+  disposition: destroy   # destroy, archive, transfer or review
+# Where the data comes from and what was done to it on the way.
+lineage: ""
+distribution:
+  path: ""               # the data file, relative to this file
+  format: CSV            # (optional)
+  # sheet: Sheet1        # (optional) Excel sheet
+  # table: my_table      # (optional) table in a DuckDB or SQLite file
+  # download_url: https://   # (optional) where the public copy is
+# quality_rules: ../rules/my_dataset.yaml      # (optional) relative to this file
+# deidentification: ../deid/my_dataset.yaml   # (optional) relative to this file
+# One entry per column, in any order. Every column in the data must be here.
+fields:
+  - name: ""
+    description: ""
+    # string, integer, number, boolean, date, category or identifier
+    type: string
+    required: false
+    unique: false
+    # The keys below are optional: remove the "#" to use one.
+    # format: "%d/%m/%Y"          # for dates written another way, or "excel-serial"
+    # unit: people                # such as people, dollars or km
+    # allowed_values: [a, b, c]   # quote values such as "TRUE", "no" and "null"
+    # missing_values: ["-"]       # text that means no value here
+    # The kind of personal information the field holds: PERSON_NAME, EMAIL,
+    # PHONE, STREET_ADDRESS, POSTAL_CODE, DATE_OF_BIRTH, HEALTH_NUMBER, SIN,
+    # IDENTIFIER, GENDER, SENSITIVE, or "none" once reviewed and cleared.
+    # personal_information: EMAIL
+    # purpose: Why this field is kept (needed for personal information).
+    # note: Anything a reader should know.
+# (optional) Your own keys, which govkit keeps but does not check.
+extra: {}

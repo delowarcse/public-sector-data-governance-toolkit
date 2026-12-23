@@ -1,0 +1,86 @@
+# Metadata for the example dataset. Every dataset in the catalogue gets a
+# file like this one: govkit checks it against the standard and the data.
+id: library-programs-2026
+title: Library programs, 2026 (example)
+description: >
+  Programs run by the library's branches in 2026: one row per program, with
+  its audience, dates and attendance. Made-up data for trying govkit out.
+keywords: [library, programs, attendance, example]
+theme: Culture and recreation
+publisher: Example Public Library (fictional)
+contact:
+  name: Data team, Example Public Library
+  email: data@example.org
+roles:
+  owner: Director, Public Services
+  steward: Program Data Steward
+  custodian: Information Technology
+classification: public
+access: open
+contains_personal_information: false
+licence:
+  name: Creative Commons Attribution 4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+update_frequency: quarterly
+issued: 2026-04-01
+modified: 2026-10-01
+temporal_coverage:
+  start: 2026-01-01
+  end: 2026-12-31
+spatial_coverage: Example City
+retention:
+  schedule: "LIB-07 Program statistics (fictional schedule)"
+  period: 5 years
+  disposition: archive
+lineage: >
+  Exported from the program booking system each quarter. Attendance is the
+  average across a program's sessions.
+distribution:
+  path: ../data/library_programs.csv
+  format: CSV
+quality_rules: ../rules/library_programs.yaml
+fields:
+  - name: program_id
+    description: The program's identifier.
+    type: identifier
+    required: true
+    unique: true
+  - name: branch
+    description: The branch that ran the program.
+    type: category
+    allowed_values: [Central, North, South, East, West]
+    required: true
+  - name: program
+    description: The program's name.
+    required: true
+  - name: audience
+    description: Who the program is for.
+    type: category
+    allowed_values: [children, teens, adults, seniors]
+    required: true
+  - name: delivery
+    description: Whether the program met in person or online.
+    type: category
+    allowed_values: [in person, online]
+    required: true
+  - name: start_date
+    description: Date of the first session.
+    type: date
+    required: true
+  - name: end_date
+    description: Date of the last session.
+    type: date
+    required: true
+  - name: sessions
+    description: Number of sessions.
+    type: integer
+    required: true
+  - name: registered
+    description: Number of people registered.
+    type: integer
+    unit: people
+    required: true
+  - name: average_attendance
+    description: Average number of people at a session.
+    type: number
+    unit: people

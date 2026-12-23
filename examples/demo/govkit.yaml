@@ -1,0 +1,20 @@
+# govkit run --config govkit.yaml
+#
+# The demo catalogue: three open datasets from the Government of Alberta
+# (small samples of them) and one synthetic dataset of student records with
+# personal information planted in known places. `govkit demo` lays this
+# folder out with its data and runs it.
+title: Demo data catalogue
+description: >
+  Three open datasets published by the Government of Alberta under the Open
+  Government Licence - Alberta (small samples), and one synthetic dataset of
+  student support records. The synthetic people are not real.
+metadata: metadata
+out: outputs
+# The checks judge staleness as of this day, so the demo gives the same
+# results whenever it runs. Leave it out to use the real date.
+today: 2026-12-22
+fail_on:
+  metadata: errors
+  quality_under: 95
+  k_anonymity: true

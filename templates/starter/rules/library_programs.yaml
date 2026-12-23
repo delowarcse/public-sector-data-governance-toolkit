@@ -1,0 +1,26 @@
+# Quality rules for the example dataset. The metadata's declarations
+# (required, types, allowed values, unique ids) are checked as well, because
+# from_metadata is true.
+from_metadata: true
+rules:
+  - id: ends-after-start
+    dimension: consistency
+    check: compare
+    description: A program's last session is on or after its first.
+    left: end_date
+    op: ">="
+    right: start_date
+  - id: attendance-within-registration
+    dimension: consistency
+    check: compare
+    description: Average attendance is no more than the number registered.
+    left: average_attendance
+    op: "<="
+    right: registered
+  - id: sessions-plausible
+    dimension: validity
+    check: between
+    description: Programs have between 1 and 52 sessions.
+    column: sessions
+    min: 1
+    max: 52
