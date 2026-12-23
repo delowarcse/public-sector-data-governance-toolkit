@@ -359,7 +359,10 @@ def _cmd_app(args) -> int:
         raise RuntimeError('the web app needs Streamlit: pip install "public-sector-data-'
                            'governance-toolkit[app]"') from None  # fmt: skip
     script = Path(__file__).parent / "web" / "streamlit_app.py"
-    cmd = [sys.executable, "-m", "streamlit", "run", str(script), "--server.port", str(args.port)]
+    # Streamlit listens on every network interface unless told otherwise; uploads
+    # should stay on this computer unless the user chooses an address.
+    cmd = [sys.executable, "-m", "streamlit", "run", str(script), "--server.port", str(args.port),
+           "--server.address", args.address]  # fmt: skip
     if args.headless:
         cmd += ["--server.headless", "true"]
     return subprocess.call(cmd)
@@ -372,15 +375,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     d = sub.add_parser("download", help="fetch the open datasets the full demo uses")
     d.add_argument("--dataset", action="append", help="one dataset key (repeatable)")
-    d.add_argument("--out", default="data/raw")
+    d.add_argument("--out", default="data/raw", help="folder for the files (default: data/raw)")
     d.add_argument("--refresh", action="store_true", help="download again even if saved")
     d.add_argument("--file", action="append", help="use a file saved by hand (repeatable)")
     d.set_defaults(func=_cmd_download)
 
     s = sub.add_parser("synth", help="generate the synthetic student services data")
-    s.add_argument("--out", default="data/synthetic")
-    s.add_argument("--rows", type=int, default=2500)
-    s.add_argument("--seed", type=int, default=2026)
+    s.add_argument("--out", default="data/synthetic", help="folder for the data and its truth")
+    s.add_argument("--rows", type=int, default=2500, help="records to make (default: 2500)")
+    s.add_argument("--seed", type=int, default=2026,
+                   help="the same seed makes the same records (default: 2026)")  # fmt: skip
     s.set_defaults(func=_cmd_synth)
 
     ps = sub.add_parser("pii-scan", help="find personal information in tables")
@@ -470,7 +474,8 @@ def build_parser() -> argparse.ArgumentParser:
     ru.set_defaults(func=_cmd_run)
 
     it = sub.add_parser("init", help="start a project: a working example and blank templates")
-    it.add_argument("folder", nargs="?", default="my-catalogue")
+    it.add_argument("folder", nargs="?", default="my-catalogue",
+                    help="a new or empty folder (default: my-catalogue)")  # fmt: skip
     it.set_defaults(func=_cmd_init)
 
     dm = sub.add_parser("demo", help="lay out the demo catalogue and run everything on it")
@@ -478,7 +483,10 @@ def build_parser() -> argparse.ArgumentParser:
     dm.set_defaults(func=_cmd_demo)
 
     ap = sub.add_parser("app", help="open the web app (needs the app extra)")
-    ap.add_argument("--port", type=int, default=8501)
+    ap.add_argument("--port", type=int, default=8501, help="the local port (default: 8501)")
+    ap.add_argument("--address", default="127.0.0.1",
+                    help="where to listen (default: this computer only; "
+                         "0.0.0.0 in a container)")  # fmt: skip
     ap.add_argument("--headless", action="store_true", help="do not open a browser")
     ap.set_defaults(func=_cmd_app)
     return p

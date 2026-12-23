@@ -56,7 +56,7 @@ rules:
     check: compare
     description: A case closes on or after the day it opens.
     left: closed_date
-    op: ">="               # one of = != < <= > >=
+    op: ">="               # one of == != < <= > >=
     right: opened_date
   - id: closed-has-reason
     dimension: consistency

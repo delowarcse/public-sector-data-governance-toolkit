@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from govkit import __version__
 from govkit.cli import main
 from tests.conftest import SAMPLE
@@ -173,3 +175,17 @@ def test_hook_options(tmp_path, capsys):
     assert capsys.readouterr().out.count("Scanned ") == 2 and not (tmp_path / "r").exists()
     assert main(["pii-scan", care, enrol, "--truth", "x.json"]) == 2
     assert "--truth scores one table" in capsys.readouterr().err
+
+
+def test_app_listens_on_this_computer_by_default(monkeypatch):
+    pytest.importorskip("streamlit")
+    calls = []
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
+    assert main(["app", "--headless"]) == 0
+    cmd = calls[0]
+    assert cmd[cmd.index("--server.address") + 1] == "127.0.0.1"
+    assert cmd[cmd.index("--server.headless") + 1] == "true"
+    assert main(["app", "--address", "0.0.0.0", "--port", "8600"]) == 0
+    cmd = calls[1]
+    assert cmd[cmd.index("--server.address") + 1] == "0.0.0.0"
+    assert cmd[cmd.index("--server.port") + 1] == "8600"
