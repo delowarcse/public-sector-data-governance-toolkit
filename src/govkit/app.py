@@ -77,7 +77,7 @@ def _choose_table(key: str):
         chosen = _pick_dataset(key + "-ds")
         return _frame(chosen), _record(chosen).md, _titles()[chosen]
     st.warning(UPLOAD_WARNING)
-    kinds = ["csv", "tsv", "xlsx", "xlsm", "parquet"]
+    kinds = ["csv", "tsv", "xlsx", "xlsm", "xls", "parquet"]
     up = st.file_uploader("CSV, TSV, Excel or Parquet", type=kinds, key=key + "-up")
     if up is None:
         return None

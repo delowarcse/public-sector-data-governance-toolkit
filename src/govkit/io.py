@@ -105,7 +105,12 @@ def read_table(path: str | Path, sheet: str | None = None, table: str | None = N
         if suffix in CSV_SUFFIXES + TSV_SUFFIXES:
             df, encoding = _read_csv(path, "\t" if suffix in TSV_SUFFIXES else ",")
         elif suffix in EXCEL_SUFFIXES:
-            sheets = pd.ExcelFile(path).sheet_names
+            try:
+                sheets = pd.ExcelFile(path).sheet_names
+            except ImportError as exc:
+                # .xls needs xlrd, which a minimal install may lack.
+                raise DataError(f"{path}: reading this kind of Excel file needs another "
+                                f"package: pip install xlrd ({exc})") from None  # fmt: skip
             if sheet is not None and sheet not in sheets:
                 raise DataError(f"{path}: no sheet named '{sheet}'. Sheets: {', '.join(sheets)}")
             df = pd.read_excel(

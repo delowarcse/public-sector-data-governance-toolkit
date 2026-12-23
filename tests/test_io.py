@@ -1,11 +1,12 @@
 import sqlite3
+from pathlib import Path
 
 import duckdb
 import numpy as np
 import pandas as pd
 import pytest
 
-from govkit.io import DataError, read_table, write_table
+from govkit.io import DataError, read_table, read_upload, write_table
 
 
 def test_csv_values_stay_as_written(tmp_path):
@@ -35,6 +36,27 @@ def test_excel_sheets(tmp_path):
     assert t.frame.loc[0, "b"] == "x" and t.label == "a.xlsx [second]"
     with pytest.raises(DataError, match="no sheet named 'third'. Sheets: first, second"):
         read_table(path, sheet="third")
+
+
+def test_old_excel_files(monkeypatch):
+    # Workbooks saved by Excel 97 to 2003 are still common in public bodies.
+    path = Path(__file__).parent / "data" / "programs.xls"
+    t = read_table(path)
+    assert t.frame.to_dict("list") == {
+        "program": ["Story time", "Coding club"],
+        "branch": ["Central", "North"],
+        "seats": ["20", "12"],
+    }
+    assert t.sheet == "Programs"
+    assert read_table(path, sheet="Notes").frame.columns.tolist() == ["made-up data for a test"]
+    assert read_upload("programs.xls", path.read_bytes()).frame.equals(t.frame)
+
+    def no_reader(*args, **kwargs):
+        raise ImportError("Missing optional dependency 'xlrd'.")
+
+    monkeypatch.setattr(pd, "ExcelFile", no_reader)
+    with pytest.raises(DataError, match="pip install xlrd"):
+        read_table(path)
 
 
 def test_parquet_numbers_read_back_as_written(tmp_path):
