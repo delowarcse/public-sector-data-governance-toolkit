@@ -1,0 +1,59 @@
+site_name: public-sector-data-governance-toolkit
+site_description: Code-backed data governance for public bodies - metadata standards, data dictionaries, quality rules, privacy checks and data literacy materials
+site_url: https://delowarcse.github.io/public-sector-data-governance-toolkit/
+repo_url: https://github.com/delowarcse/public-sector-data-governance-toolkit
+repo_name: delowarcse/public-sector-data-governance-toolkit
+copyright: Copyright 2026 Delowar Hossain. MIT licence.
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+# docs/catalogue/ is the demo catalogue, copied in by the docs workflow
+# (govkit demo, then a copy of govkit-demo/outputs/catalogue); it is served
+# as static pages.
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Use it on your own data: tutorial-own-data.md
+  - Configuration: configuration.md
+  - The tools:
+      - Metadata standard: metadata-standard.md
+      - Quality rules: quality-rules.md
+      - Privacy by design: privacy.md
+      - Data catalogue: catalogue.md
+      - Web app: app.md
+      - Automation: automation.md
+      - Commands: cli.md
+  - Governance:
+      - Governance framework: governance-framework.md
+      - Responsible AI: responsible-ai.md
+  - Data literacy:
+      - One-page guide: data-literacy-guide.md
+      - Notebooks: notebooks.md
+  - Results: results.md
+  - Data: data.md
+  - Performance: performance.md
+  - FAQ: faq.md
+  - Adoption plan: adoption.md
