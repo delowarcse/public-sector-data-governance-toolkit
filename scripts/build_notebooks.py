@@ -342,12 +342,17 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     for name, build in NOTEBOOKS.items():
         nb = new_notebook(cells=build())
+        # nbformat gives each cell a random id; ids from the position keep rebuilds identical.
+        for i, cell in enumerate(nb.cells):
+            cell["id"] = f"cell-{i:02d}"
         nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3",
                                      "language": "python"}  # fmt: skip
         if args.execute:
-            NotebookClient(nb, timeout=600, kernel_name="python3",
+            # No timing metadata, so rebuilding unchanged notebooks changes no bytes.
+            NotebookClient(nb, timeout=600, kernel_name="python3", record_timing=False,
                            resources={"metadata": {"path": str(OUT)}}).execute()  # fmt: skip
-        nbformat.write(nb, OUT / name)
+        with open(OUT / name, "w", encoding="utf-8", newline="\n") as f:
+            nbformat.write(nb, f)
         print(f"wrote {OUT / name}")
 
 
