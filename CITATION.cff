@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "public-sector-data-governance-toolkit: code-backed data governance for public bodies"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/delowarcse/public-sector-data-governance-toolkit"
+url: "https://delowarcse.github.io/public-sector-data-governance-toolkit/"
+abstract: >-
+  An open-source Python toolkit that turns data governance policy into checks
+  that run. A metadata standard in YAML, aligned with W3C DCAT, describes each
+  dataset's owner, steward, classification, retention, lineage and fields, and
+  a validator checks it against the data. The toolkit builds data dictionaries
+  from the data, runs declarative data quality rules with pandera and scores
+  them by dimension, finds personal information in columns and free text,
+  reviews data minimization, applies de-identification plans with keyed
+  pseudonyms, generalization and a k-anonymity check, drafts privacy impact
+  assessment worksheets, and publishes a static HTML catalogue with a DCAT
+  export. It runs offline, and is demonstrated on Government of Alberta open
+  data and a synthetic dataset with planted personal information, with data
+  literacy notebooks and governance guidance for non-technical staff.
+keywords:
+  - data governance
+  - metadata
+  - data dictionary
+  - data quality
+  - privacy by design
+  - personal information
+  - de-identification
+  - k-anonymity
+  - privacy impact assessment
+  - DCAT
+  - open data
+  - public sector
+  - Alberta
+authors:
+  - family-names: Hossain
+    given-names: Delowar

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://delowarcse.github.io/public-sector-data-governance-toolkit/
+    about: Getting started, the tutorial on your own data, the configuration reference and the FAQ.
+  - name: Report a security problem
+    url: https://github.com/delowarcse/public-sector-data-governance-toolkit/security/advisories/new
+    about: Please report vulnerabilities privately.
