@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo data catalogue</title>
+<meta name="description" content="Three open datasets published by the Government of Alberta under the Open Government Licence - Alberta (small samples), and one synthetic dataset of student support records. The synthetic people are not real.
+">
+<link rel="stylesheet" href="catalogue.css">
+<link rel="alternate" type="application/ld+json" href="catalogue.jsonld" title="DCAT catalogue">
+<script type="application/ld+json">{"@context": {"dcat": "http://www.w3.org/ns/dcat#", "dct": "http://purl.org/dc/terms/", "foaf": "http://xmlns.com/foaf/0.1/", "vcard": "http://www.w3.org/2006/vcard/ns#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#", "xsd": "http://www.w3.org/2001/XMLSchema#"}, "@type": "dcat:Catalog", "dct:title": "Demo data catalogue", "dcat:dataset": [{"@type": "dcat:Dataset", "dct:identifier": "child-care-programs-2026-09", "dct:title": "Licensed child care programs and inspections, September 2026", "dct:description": "Licensed and approved child care programs in Alberta that were open from July to September 2026, with the results of their inspections from April 1, 2025 to September 30, 2026: one row per inspection. Covers day care, out of school care and preschool programs, in facilities and in day homes.", "dcat:keyword": ["child care", "day care", "inspections", "licensing"], "dcat:theme": "Families and children", "dct:publisher": {"@type": "foaf:Agent", "foaf:name": "Government of Alberta, Education and Childcare"}, "dcat:contactPoint": {"@type": "vcard:Kind", "vcard:fn": "Data Office, Example Regional Data Office", "vcard:hasEmail": {"@id": "mailto:data-office@example.org"}}, "dct:accessRights": "open", "dct:issued": {"@value": "2016-01-15", "@type": "xsd:date"}, "dct:modified": {"@value": "2026-11-03", "@type": "xsd:date"}, "dct:language": [{"@id": "http://id.loc.gov/vocabulary/iso639-1/en"}], "dct:provenance": {"@type": "dct:ProvenanceStatement", "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (child-care-open-data-202609.csv), values unchanged. The sample keeps every inspection row of 120 programs."}, "dcat:distribution": [{"@type": "dcat:Distribution", "dct:title": "Licensed child care programs and inspections, September 2026", "dcat:downloadURL": {"@id": "https://open.alberta.ca/dataset/e4ecb4fa-28b5-4abb-8c32-b2a76d2a6ee0/resource/57cb316f-95a8-4e07-8f2a-66a0f0630346/download/child-care-open-data-202609.csv"}, "dct:format": "CSV", "dct:license": {"@id": "https://open.alberta.ca/licence"}}], "dct:accrualPeriodicity": {"@id": "http://purl.org/cld/freq/quarterly"}, "dct:license": {"@id": "https://open.alberta.ca/licence"}, "dcat:landingPage": {"@id": "https://open.alberta.ca/opendata/childcareinformation"}, "dct:spatial": "Alberta", "dct:temporal": {"@type": "dct:PeriodOfTime", "dcat:startDate": {"@value": "2025-04-01", "@type": "xsd:date"}, "dcat:endDate": {"@value": "2026-09-30", "@type": "xsd:date"}}}, {"@type": "dcat:Dataset", "dct:identifier": "school-enrolment-2025-2026", "dct:title": "Student enrolment by school and grade, 2025/2026", "dct:description": "Number of students enrolled in each Alberta school in the 2025/2026 school year, by grade, as reported to the province by public, separate, francophone, charter and private school authorities. Counts only: no student-level records.", "dcat:keyword": ["education", "enrolment", "schools", "grades"], "dcat:theme": "Education", "dct:publisher": {"@type": "foaf:Agent", "foaf:name": "Government of Alberta, Education and Childcare"}, "dcat:contactPoint": {"@type": "vcard:Kind", "vcard:fn": "Data Office, Example Regional Data Office", "vcard:hasEmail": {"@id": "mailto:data-office@example.org"}}, "dct:accessRights": "open", "dct:issued": {"@value": "2017-04-01", "@type": "xsd:date"}, "dct:modified": {"@value": "2026-10-16", "@type": "xsd:date"}, "dct:language": [{"@id": "http://id.loc.gov/vocabulary/iso639-1/en"}], "dct:provenance": {"@type": "dct:ProvenanceStatement", "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (ecc-school-enrolment-data-2025-2026.xlsx). `govkit download` dropped a blank row and a footnote typed into the sheet; the sample keeps every school of 12 school authorities."}, "dcat:distribution": [{"@type": "dcat:Distribution", "dct:title": "Student enrolment by school and grade, 2025/2026", "dcat:downloadURL": {"@id": "https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/fccf0597-1693-4f73-9def-902963fd20d1/download/ecc-school-enrolment-data-2025-2026.xlsx"}, "dct:format": "CSV", "dct:license": {"@id": "https://open.alberta.ca/licence"}}], "dct:accrualPeriodicity": {"@id": "http://purl.org/cld/freq/annual"}, "dct:license": {"@id": "https://open.alberta.ca/licence"}, "dcat:landingPage": {"@id": "https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level"}, "dct:spatial": "Alberta", "dct:temporal": {"@type": "dct:PeriodOfTime", "dcat:startDate": {"@value": "2025-09-01", "@type": "xsd:date"}, "dcat:endDate": {"@value": "2026-06-30", "@type": "xsd:date"}}}, {"@type": "dcat:Dataset", "dct:identifier": "authority-enrolment-2025-2026", "dct:title": "Student enrolment by school authority and grade, 2025/2026", "dct:description": "Number of students enrolled with each Alberta school authority in the 2025/2026 school year, by grade. The same counts as the school file, added up by authority. Counts only: no student-level records.", "dcat:keyword": ["education", "enrolment", "school authorities", "grades"], "dcat:theme": "Education", "dct:publisher": {"@type": "foaf:Agent", "foaf:name": "Government of Alberta, Education and Childcare"}, "dcat:contactPoint": {"@type": "vcard:Kind", "vcard:fn": "Data Office, Example Regional Data Office", "vcard:hasEmail": {"@id": "mailto:data-office@example.org"}}, "dct:accessRights": "open", "dct:issued": {"@value": "2017-04-01", "@type": "xsd:date"}, "dct:modified": {"@value": "2026-10-16", "@type": "xsd:date"}, "dct:language": [{"@id": "http://id.loc.gov/vocabulary/iso639-1/en"}], "dct:provenance": {"@type": "dct:ProvenanceStatement", "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (ecc-authority-enrolment-data-2025-2026.xlsx). `govkit download` dropped a blank row and a footnote typed into the sheet; the sample keeps the same 12 authorities as the school sample."}, "dcat:distribution": [{"@type": "dcat:Distribution", "dct:title": "Student enrolment by school authority and grade, 2025/2026", "dcat:downloadURL": {"@id": "https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/b0f4a68f-9233-45a7-9105-d61492fa123b/download/ecc-authority-enrolment-data-2025-2026.xlsx"}, "dct:format": "CSV", "dct:license": {"@id": "https://open.alberta.ca/licence"}}], "dct:accrualPeriodicity": {"@id": "http://purl.org/cld/freq/annual"}, "dct:license": {"@id": "https://open.alberta.ca/licence"}, "dcat:landingPage": {"@id": "https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level"}, "dct:spatial": "Alberta", "dct:temporal": {"@type": "dct:PeriodOfTime", "dcat:startDate": {"@value": "2025-09-01", "@type": "xsd:date"}, "dcat:endDate": {"@value": "2026-06-30", "@type": "xsd:date"}}}, {"@type": "dcat:Dataset", "dct:identifier": "student-services-synthetic", "dct:title": "Student support services records (synthetic)", "dct:description": "One row per referral of a student to a support service (learning support, counselling, nutrition, transportation and others), with the student's and guardian's contact details and the case worker's notes. Synthetic data with personal information planted in known places, for testing privacy controls.", "dcat:keyword": ["students", "support services", "referrals", "synthetic"], "dcat:theme": "Education", "dct:publisher": {"@type": "foaf:Agent", "foaf:name": "Example Regional Data Office (fictional)"}, "dcat:contactPoint": {"@type": "vcard:Kind", "vcard:fn": "Privacy and Records, Example Regional Data Office", "vcard:hasEmail": {"@id": "mailto:privacy@example.org"}}, "dct:accessRights": "restricted", "dct:issued": {"@value": "2024-01-15", "@type": "xsd:date"}, "dct:modified": {"@value": "2026-11-30", "@type": "xsd:date"}, "dct:language": [{"@id": "http://id.loc.gov/vocabulary/iso639-1/en"}], "dct:provenance": {"@type": "dct:ProvenanceStatement", "rdfs:label": "Generated by `govkit synth` (seed 2026) as a stand-in for a monthly extract from a case management system, with quality problems planted in known rows."}, "dcat:distribution": [{"@type": "dcat:Distribution", "dct:title": "Student support services records (synthetic)", "dct:format": "CSV"}], "dct:accrualPeriodicity": {"@id": "http://purl.org/cld/freq/monthly"}, "dct:spatial": "Alberta", "dct:temporal": {"@type": "dct:PeriodOfTime", "dcat:startDate": {"@value": "2024-12-31", "@type": "xsd:date"}, "dcat:endDate": {"@value": "2026-11-30", "@type": "xsd:date"}}}]}</script>
+</head>
+<body>
+<a class="skip" href="#datasets">Skip to the datasets</a>
+<header class="site">
+  <h1>Demo data catalogue</h1>
+  <p>Three open datasets published by the Government of Alberta under the Open Government Licence - Alberta (small samples), and one synthetic dataset of student support records. The synthetic people are not real.
+</p>
+  <p class="small">Built 2026-12-22 by govkit 0.1.0 from 4 metadata
+  files. Each dataset's page has its data dictionary, quality scores and metadata checks.</p>
+</header>
+<main>
+  <div class="tiles" aria-label="Catalogue at a glance">
+    <div class="tile"><div class="label">Datasets</div><div class="value">4</div></div>
+    <div class="tile"><div class="label">Fields described</div><div class="value">79</div></div>
+    <div class="tile"><div class="label">Quality rules run</div><div class="value">143</div></div>
+    <div class="tile"><div class="label">Metadata</div><div class="value">4 / 4</div><div class="note">datasets with no errors</div></div>
+  </div>
+
+  <form class="filters" role="search" onsubmit="return false">
+    <label>Search titles, descriptions and keywords
+      <input id="q" type="search" placeholder="for example: enrolment">
+    </label>
+    <label>Classification
+      <select id="cls">
+        <option value="">Any</option>
+        <option value="public">Public</option><option value="protected-b">Protected B</option>
+      </select>
+    </label>
+    <label>Theme
+      <select id="theme">
+        <option value="">Any</option>
+        <option value="Education">Education</option><option value="Families and children">Families and children</option>
+      </select>
+    </label>
+    <span id="count" aria-live="polite">4 datasets</span>
+  </form>
+
+  <ul class="cards" id="datasets">
+  
+    <li class="card" data-text="child-care-programs-2026-09 licensed child care programs and inspections, september 2026 licensed and approved child care programs in alberta that were open from july to september 2026, with the results of their inspections from april 1, 2025 to september 30, 2026: one row per inspection. covers day care, out of school care and preschool programs, in facilities and in day homes. government of alberta, education and childcare families and children child care day care inspections licensing" data-cls="public" data-theme="Families and children">
+      <h2><a href="datasets/child-care-programs-2026-09.html">Licensed child care programs and inspections, September 2026</a></h2>
+      <p class="desc">Licensed and approved child care programs in Alberta that were open from July to September 2026, with the results of their inspections from April 1, 2025 to September 30, 2026: one row per inspection. Covers day care, out of school care and preschool programs, in facilities and in day homes.</p>
+      <p class="meta"><span>Government of Alberta, Education and Childcare</span><span>updated quarterly</span><span>last modified 2026-11-03</span></p>
+      <p>
+        <span class="badge public">Public</span>
+        <span class="badge">Open access</span>
+        
+      </p>
+      <dl class="facts-row">
+        <div><dt>Quality score</dt><dd>99.97 / 100</dd></div>
+        <div><dt>Metadata checks</dt><dd><span class="status pass">pass</span></dd></div>
+        <div><dt>Fields</dt><dd>16</dd></div>
+        <div><dt>Rows</dt><dd>690</dd></div>
+      </dl>
+    </li>
+  
+    <li class="card" data-text="school-enrolment-2025-2026 student enrolment by school and grade, 2025/2026 number of students enrolled in each alberta school in the 2025/2026 school year, by grade, as reported to the province by public, separate, francophone, charter and private school authorities. counts only: no student-level records. government of alberta, education and childcare education education enrolment schools grades" data-cls="public" data-theme="Education">
+      <h2><a href="datasets/school-enrolment-2025-2026.html">Student enrolment by school and grade, 2025/2026</a></h2>
+      <p class="desc">Number of students enrolled in each Alberta school in the 2025/2026 school year, by grade, as reported to the province by public, separate, francophone, charter and private school authorities. Counts only: no student-level records.</p>
+      <p class="meta"><span>Government of Alberta, Education and Childcare</span><span>updated yearly</span><span>last modified 2026-10-16</span></p>
+      <p>
+        <span class="badge public">Public</span>
+        <span class="badge">Open access</span>
+        
+      </p>
+      <dl class="facts-row">
+        <div><dt>Quality score</dt><dd>100.0 / 100</dd></div>
+        <div><dt>Metadata checks</dt><dd><span class="status pass">pass</span></dd></div>
+        <div><dt>Fields</dt><dd>20</dd></div>
+        <div><dt>Rows</dt><dd>134</dd></div>
+      </dl>
+    </li>
+  
+    <li class="card" data-text="authority-enrolment-2025-2026 student enrolment by school authority and grade, 2025/2026 number of students enrolled with each alberta school authority in the 2025/2026 school year, by grade. the same counts as the school file, added up by authority. counts only: no student-level records. government of alberta, education and childcare education education enrolment school authorities grades" data-cls="public" data-theme="Education">
+      <h2><a href="datasets/authority-enrolment-2025-2026.html">Student enrolment by school authority and grade, 2025/2026</a></h2>
+      <p class="desc">Number of students enrolled with each Alberta school authority in the 2025/2026 school year, by grade. The same counts as the school file, added up by authority. Counts only: no student-level records.</p>
+      <p class="meta"><span>Government of Alberta, Education and Childcare</span><span>updated yearly</span><span>last modified 2026-10-16</span></p>
+      <p>
+        <span class="badge public">Public</span>
+        <span class="badge">Open access</span>
+        
+      </p>
+      <dl class="facts-row">
+        <div><dt>Quality score</dt><dd>100.0 / 100</dd></div>
+        <div><dt>Metadata checks</dt><dd><span class="status pass">pass</span></dd></div>
+        <div><dt>Fields</dt><dd>18</dd></div>
+        <div><dt>Rows</dt><dd>12</dd></div>
+      </dl>
+    </li>
+  
+    <li class="card" data-text="student-services-synthetic student support services records (synthetic) one row per referral of a student to a support service (learning support, counselling, nutrition, transportation and others), with the student&#39;s and guardian&#39;s contact details and the case worker&#39;s notes. synthetic data with personal information planted in known places, for testing privacy controls. example regional data office (fictional) education students support services referrals synthetic" data-cls="protected-b" data-theme="Education">
+      <h2><a href="datasets/student-services-synthetic.html">Student support services records (synthetic)</a></h2>
+      <p class="desc">One row per referral of a student to a support service (learning support, counselling, nutrition, transportation and others), with the student&#39;s and guardian&#39;s contact details and the case worker&#39;s notes. Synthetic data with personal information planted in known places, for testing privacy controls.</p>
+      <p class="meta"><span>Example Regional Data Office (fictional)</span><span>updated monthly</span><span>last modified 2026-11-30</span></p>
+      <p>
+        <span class="badge protected-b">Protected B</span>
+        <span class="badge">Restricted access</span>
+        <span class="badge pi">Personal information</span>
+      </p>
+      <dl class="facts-row">
+        <div><dt>Quality score</dt><dd>99.72 / 100</dd></div>
+        <div><dt>Metadata checks</dt><dd><span class="status warn">4 warnings</span></dd></div>
+        <div><dt>Fields</dt><dd>25</dd></div>
+        <div><dt>Rows</dt><dd>2,500</dd></div>
+      </dl>
+    </li>
+  
+  </ul>
+  <p id="none" hidden>No dataset matches. Clear the search to see them all.</p>
+</main>
+<footer class="site">
+  <p>The same catalogue in DCAT, for harvesting by other catalogues: <a href="catalogue.jsonld">catalogue.jsonld</a>.
+  Quality scores are the mean of five dimensions (completeness, validity, uniqueness, consistency,
+  timeliness), each the mean of its rules' pass rates.</p>
+</footer>
+<script>
+// Filtering only hides cards: with scripts off, every dataset is still listed.
+(function () {
+  var q = document.getElementById("q"), cls = document.getElementById("cls"),
+      theme = document.getElementById("theme"), count = document.getElementById("count"),
+      none = document.getElementById("none"),
+      cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  function update() {
+    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    cards.forEach(function (c) {
+      var ok = words.every(function (w) { return c.dataset.text.indexOf(w) >= 0; }) &&
+               (!cls.value || c.dataset.cls === cls.value) &&
+               (!theme.value || c.dataset.theme === theme.value);
+      c.hidden = !ok;
+      if (ok) { shown += 1; }
+    });
+    count.textContent = shown + (shown === 1 ? " dataset" : " datasets");
+    none.hidden = shown > 0;
+  }
+  [q, cls, theme].forEach(function (el) { el.addEventListener("input", update); });
+})();
+</script>
+</body>
+</html>

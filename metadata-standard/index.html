@@ -1,0 +1,1625 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Code-backed data governance for public bodies - metadata standards, data dictionaries, quality rules, privacy checks and data literacy materials">
+      
+      
+      
+        <link rel="canonical" href="https://delowarcse.github.io/public-sector-data-governance-toolkit/metadata-standard/">
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../quality-rules/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Metadata standard - public-sector-data-governance-toolkit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-metadata-standard" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="public-sector-data-governance-toolkit" class="md-header__button md-logo" aria-label="public-sector-data-governance-toolkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            public-sector-data-governance-toolkit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Metadata standard
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/delowarcse/public-sector-data-governance-toolkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    delowarcse/public-sector-data-governance-toolkit
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="public-sector-data-governance-toolkit" class="md-nav__button md-logo" aria-label="public-sector-data-governance-toolkit" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    public-sector-data-governance-toolkit
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/delowarcse/public-sector-data-governance-toolkit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    delowarcse/public-sector-data-governance-toolkit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-own-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use it on your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata standard
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata standard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#an-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The keys
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dcat-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DCAT output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy by design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalogue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data catalogue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Governance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../governance-framework/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance framework
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../responsible-ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Responsible AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data literacy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data literacy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-literacy-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One-page guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#an-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The keys
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dcat-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DCAT output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="the-metadata-standard">The metadata standard<a class="headerlink" href="#the-metadata-standard" title="Permanent link">&para;</a></h1>
+<p>Every dataset gets one metadata file: a short YAML document that says what the data is, who is responsible for it, how it is classified, how long it is kept, where it came from, and what every field means. The standard is loosely aligned with <a href="https://www.w3.org/TR/vocab-dcat-3/">DCAT</a>, the W3C vocabulary that open data portals use, and with common Government of Canada and Alberta open data practice, and it adds what an internal catalogue needs: roles, classification, retention, lineage and personal information.</p>
+<p>A metadata file is checked twice. First against the standard itself: every required key is there and has a sensible value. Then against the data it describes: the columns, types, allowed values and personal information it declares are what the data actually holds. Metadata that has drifted from its data is the most common way a catalogue becomes wrong.</p>
+<div class="highlight"><pre><span></span><code>govkit<span class="w"> </span>validate-metadata<span class="w"> </span>metadata/<span class="w">                 </span><span class="c1"># every file in the folder</span>
+govkit<span class="w"> </span>validate-metadata<span class="w"> </span>metadata/<span class="w"> </span>--strict<span class="w">        </span><span class="c1"># warnings fail too</span>
+govkit<span class="w"> </span>validate-metadata<span class="w"> </span>metadata/<span class="w"> </span>--metadata-only<span class="w"> </span><span class="c1"># do not read the data</span>
+</code></pre></div>
+<h2 id="an-example">An example<a class="headerlink" href="#an-example" title="Permanent link">&para;</a></h2>
+<p>The demo's description of the Alberta child care inspections file, with most fields left out:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">child-care-programs-2026-09</span>
+<span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Licensed child care programs and inspections, September 2026</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">  </span><span class="no">Licensed and approved child care programs in Alberta that were open from</span>
+<span class="w">  </span><span class="no">July to September 2026, with the results of their inspections from April 1,</span>
+<span class="w">  </span><span class="no">2025 to September 30, 2026: one row per inspection. ...</span>
+<span class="nt">keywords</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">child care</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">day care</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">inspections</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">licensing</span><span class="p p-Indicator">]</span>
+<span class="nt">theme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Families and children</span>
+<span class="nt">publisher</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Government of Alberta, Education and Childcare</span>
+<span class="nt">contact</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Data Office, Example Regional Data Office</span>
+<span class="w">  </span><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data-office@example.org</span>
+<span class="nt">roles</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Director, Research and Planning</span>
+<span class="w">  </span><span class="nt">steward</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Data Steward, Community Services Statistics</span>
+<span class="w">  </span><span class="nt">custodian</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Information Technology Services</span>
+<span class="nt">classification</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public</span>
+<span class="nt">access</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">open</span>
+<span class="nt">contains_personal_information</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">licence</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Open Government Licence - Alberta</span>
+<span class="w">  </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://open.alberta.ca/licence</span>
+<span class="nt">update_frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quarterly</span>
+<span class="nt">issued</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2016-01-15</span>
+<span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-03</span>
+<span class="nt">retention</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">schedule</span><span class="p">:</span><span class="w"> </span><span class="s">"DS-01</span><span class="nv"> </span><span class="s">Reference</span><span class="nv"> </span><span class="s">copies</span><span class="nv"> </span><span class="s">of</span><span class="nv"> </span><span class="s">open</span><span class="nv"> </span><span class="s">data</span><span class="nv"> </span><span class="s">(fictional</span><span class="nv"> </span><span class="s">schedule)"</span>
+<span class="w">  </span><span class="nt">period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Until the next quarter's file replaces it</span>
+<span class="w">  </span><span class="nt">disposition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">destroy</span>
+<span class="nt">lineage</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">  </span><span class="no">Downloaded from open.alberta.ca on 2026-12-22 (child-care-open-data-202609.csv),</span>
+<span class="w">  </span><span class="no">values unchanged. The sample keeps every inspection row of 120 programs.</span>
+<span class="nt">distribution</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">../data/sample/child_care.csv</span>
+<span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CSV</span>
+<span class="nt">quality_rules</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">../rules/child_care.yaml</span>
+<span class="nt">fields</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Postal_Code</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Postal code of the program's address.</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">personal_information</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+<span class="w">    </span><span class="nt">note</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Reviewed, as for Program_Address.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Remedy_Date</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The date by which the program had to fix the non-compliance, as a spreadsheet serial number.</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">date</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">excel-serial</span>
+<span class="w">    </span><span class="nt">missing_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"-"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p>The publisher, licence and data are real; the contact, roles and retention schedule are made up for the demo, as an organization holding a copy of the data would fill them in. The full files are in <code>examples/demo/metadata/</code>, and <code>templates/metadata.yaml</code> is a blank copy with every key explained.</p>
+<h2 id="the-keys">The keys<a class="headerlink" href="#the-keys" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td>A short, permanent identifier: lower-case letters, digits, <code>-</code> and <code>_</code></td>
+</tr>
+<tr>
+<td><code>title</code>, <code>description</code></td>
+<td>yes</td>
+<td>A name, and what one row is, what the data covers and what it is for</td>
+</tr>
+<tr>
+<td><code>keywords</code>, <code>theme</code></td>
+<td>yes</td>
+<td>At least one keyword, and a broad subject such as Education</td>
+</tr>
+<tr>
+<td><code>publisher</code></td>
+<td>yes</td>
+<td>The organization responsible for the data</td>
+</tr>
+<tr>
+<td><code>contact</code></td>
+<td>yes</td>
+<td><code>name</code> (a team or shared mailbox, which outlasts a person) and <code>email</code>; <code>phone</code> optional</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>yes</td>
+<td><code>owner</code>, <code>steward</code> and <code>custodian</code>, as roles rather than names. See <a href="../governance-framework/">the governance framework</a></td>
+</tr>
+<tr>
+<td><code>classification</code></td>
+<td>yes</td>
+<td><code>public</code>, <code>protected-a</code>, <code>protected-b</code> or <code>protected-c</code></td>
+</tr>
+<tr>
+<td><code>access</code></td>
+<td>yes</td>
+<td><code>open</code> (anyone), <code>restricted</code> (approved people) or <code>internal</code> (staff)</td>
+</tr>
+<tr>
+<td><code>contains_personal_information</code></td>
+<td>yes</td>
+<td><code>true</code> if any field, or any free text, holds information about an identifiable person</td>
+</tr>
+<tr>
+<td><code>personal_information</code></td>
+<td>when the above is true</td>
+<td><code>purpose</code>, <code>legal_authority</code> (as your privacy office states it), <code>pia</code> (<code>status</code>: <code>not-started</code>, <code>in-progress</code>, <code>completed</code> or <code>not-required</code>; <code>reference</code> and <code>date</code> optional) and <code>shared_with</code></td>
+</tr>
+<tr>
+<td><code>licence</code></td>
+<td>for open data</td>
+<td><code>name</code>, and <code>url</code></td>
+</tr>
+<tr>
+<td><code>update_frequency</code></td>
+<td>yes</td>
+<td><code>daily</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>semiannual</code>, <code>annual</code>, <code>irregular</code>, <code>continuous</code> or <code>one-time</code></td>
+</tr>
+<tr>
+<td><code>issued</code>, <code>modified</code></td>
+<td>yes</td>
+<td>Dates, as YYYY-MM-DD</td>
+</tr>
+<tr>
+<td><code>retention</code></td>
+<td>yes</td>
+<td><code>schedule</code> (the records schedule), <code>period</code>, and <code>disposition</code>: <code>destroy</code>, <code>archive</code>, <code>transfer</code> or <code>review</code></td>
+</tr>
+<tr>
+<td><code>lineage</code></td>
+<td>yes</td>
+<td>Where the data comes from and what was done to it on the way</td>
+</tr>
+<tr>
+<td><code>distribution</code></td>
+<td>yes</td>
+<td><code>path</code> (relative to the metadata file) or <code>download_url</code>; <code>format</code>, <code>sheet</code> and <code>table</code> optional</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>yes</td>
+<td>One entry per column (below)</td>
+</tr>
+<tr>
+<td><code>landing_page</code>, <code>temporal_coverage</code>, <code>spatial_coverage</code>, <code>language</code></td>
+<td>no</td>
+<td>As in DCAT; <code>language</code> defaults to <code>[en]</code></td>
+</tr>
+<tr>
+<td><code>quality_rules</code>, <code>deidentification</code></td>
+<td>no</td>
+<td>The dataset's rules file and de-identification plan, relative to the metadata file</td>
+</tr>
+<tr>
+<td><code>extra</code></td>
+<td>no</td>
+<td>Your own keys, kept but not checked</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fields">Fields<a class="headerlink" href="#fields" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>The column name, exactly as in the data</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>yes</td>
+<td>What the field means, in plain language</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>no (default <code>string</code>)</td>
+<td><code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>date</code>, <code>category</code> or <code>identifier</code>. An <code>identifier</code> names one thing and is never added up</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>no</td>
+<td>For dates written another way: a pattern such as <code>%d/%m/%Y</code>, or <code>excel-serial</code></td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>no</td>
+<td>Such as people, dollars or km</td>
+</tr>
+<tr>
+<td><code>allowed_values</code></td>
+<td>no</td>
+<td>The values a category may take. Quote values such as <code>"TRUE"</code>, <code>"no"</code> and <code>"null"</code>, which YAML would otherwise read as true, false or empty</td>
+</tr>
+<tr>
+<td><code>missing_values</code></td>
+<td>no</td>
+<td>Text that means "no value" in this column, such as <code>"-"</code></td>
+</tr>
+<tr>
+<td><code>required</code>, <code>unique</code></td>
+<td>no</td>
+<td>Every row must have a value; no two rows may share one</td>
+</tr>
+<tr>
+<td><code>personal_information</code></td>
+<td>no</td>
+<td>The kind of personal information: <code>PERSON_NAME</code>, <code>EMAIL</code>, <code>PHONE</code>, <code>STREET_ADDRESS</code>, <code>POSTAL_CODE</code>, <code>DATE_OF_BIRTH</code>, <code>HEALTH_NUMBER</code>, <code>SIN</code>, <code>IDENTIFIER</code>, <code>GENDER</code>, <code>SENSITIVE</code>, or <code>none</code> once reviewed and cleared</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>for personal information</td>
+<td>Why this field is needed</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>no</td>
+<td>Anything a reader should know</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-checks">The checks<a class="headerlink" href="#the-checks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Check</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M001</td>
+<td>The file follows the metadata standard</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M002</td>
+<td>The data it describes can be read, and the rules file and plan it names exist</td>
+<td>error (a warning when there is no local copy to read)</td>
+</tr>
+<tr>
+<td>M003</td>
+<td>Every column in the data is described</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M004</td>
+<td>Every described field is in the data</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M005</td>
+<td>Values match the declared type</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M006</td>
+<td>Values are among the allowed values</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M007</td>
+<td>Required fields are filled in</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M008</td>
+<td>Fields marked unique have no repeats</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M009</td>
+<td>Columns the scanner finds personal information in are marked</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M010</td>
+<td>Free text with personal information in it is marked</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M011</td>
+<td>Personal information is declared when present</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M012</td>
+<td>Declared personal information can be found</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M013</td>
+<td>Purpose, legal authority and PIA are recorded for personal information</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M014</td>
+<td>Every personal information field states its purpose</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M015</td>
+<td>Open or public data holds no personal information</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M016</td>
+<td>The privacy impact assessment is complete</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M017</td>
+<td>Open data has a licence</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M018</td>
+<td>The data is as current as its update frequency promises</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>M019</td>
+<td>Dates are in order and not in the future</td>
+<td>error</td>
+</tr>
+<tr>
+<td>M020</td>
+<td>Every dataset id is unique</td>
+<td>error</td>
+</tr>
+</tbody>
+</table>
+<p>Some notes on how they work:</p>
+<ul>
+<li><strong>M005 to M008 are warnings</strong>, because a few bad values are a quality problem to fix, not a reason to stop publishing the metadata. The quality report counts them as failing rows.</li>
+<li><strong>M009 and M011 are errors</strong>: if the scanner finds personal information that the metadata does not declare, the metadata understates the risk. Once a column has been reviewed and cleared, mark it <code>personal_information: none</code> with a note, and the scanner leaves it out. That is how the demo handles child care programs' business addresses and phone numbers.</li>
+<li><strong>M018</strong> allows a quarter of the update period (at least a week) for late publishing: quarterly data is stale after 92 + 23 days.</li>
+<li><strong>M019</strong> judges "the future" as of <code>--today</code>, or the run file's <code>today</code>, so results can be reproduced.</li>
+</ul>
+<h2 id="dcat-output">DCAT output<a class="headerlink" href="#dcat-output" title="Permanent link">&para;</a></h2>
+<p>The catalogue writes <code>catalogue.jsonld</code>, a DCAT catalogue in JSON-LD with one <code>dcat:Dataset</code> per metadata file: title, description, keywords, theme, publisher, contact point, access rights, issued and modified dates, update frequency, language, licence, landing page, spatial and temporal coverage, lineage (as <code>dct:provenance</code>) and a distribution. Roles, classification, retention and the field list stay in the catalogue's own pages. Open data portals built on CKAN and similar tools can harvest the DCAT file.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright 2026 Delowar Hossain. MIT licence.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

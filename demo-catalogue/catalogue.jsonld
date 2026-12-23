@@ -1,0 +1,306 @@
+{
+  "@context": {
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dct": "http://purl.org/dc/terms/",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "vcard": "http://www.w3.org/2006/vcard/ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@type": "dcat:Catalog",
+  "dct:title": "Demo data catalogue",
+  "dcat:dataset": [
+    {
+      "@type": "dcat:Dataset",
+      "dct:identifier": "child-care-programs-2026-09",
+      "dct:title": "Licensed child care programs and inspections, September 2026",
+      "dct:description": "Licensed and approved child care programs in Alberta that were open from July to September 2026, with the results of their inspections from April 1, 2025 to September 30, 2026: one row per inspection. Covers day care, out of school care and preschool programs, in facilities and in day homes.",
+      "dcat:keyword": [
+        "child care",
+        "day care",
+        "inspections",
+        "licensing"
+      ],
+      "dcat:theme": "Families and children",
+      "dct:publisher": {
+        "@type": "foaf:Agent",
+        "foaf:name": "Government of Alberta, Education and Childcare"
+      },
+      "dcat:contactPoint": {
+        "@type": "vcard:Kind",
+        "vcard:fn": "Data Office, Example Regional Data Office",
+        "vcard:hasEmail": {
+          "@id": "mailto:data-office@example.org"
+        }
+      },
+      "dct:accessRights": "open",
+      "dct:issued": {
+        "@value": "2016-01-15",
+        "@type": "xsd:date"
+      },
+      "dct:modified": {
+        "@value": "2026-11-03",
+        "@type": "xsd:date"
+      },
+      "dct:language": [
+        {
+          "@id": "http://id.loc.gov/vocabulary/iso639-1/en"
+        }
+      ],
+      "dct:provenance": {
+        "@type": "dct:ProvenanceStatement",
+        "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (child-care-open-data-202609.csv), values unchanged. The sample keeps every inspection row of 120 programs."
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:title": "Licensed child care programs and inspections, September 2026",
+          "dcat:downloadURL": {
+            "@id": "https://open.alberta.ca/dataset/e4ecb4fa-28b5-4abb-8c32-b2a76d2a6ee0/resource/57cb316f-95a8-4e07-8f2a-66a0f0630346/download/child-care-open-data-202609.csv"
+          },
+          "dct:format": "CSV",
+          "dct:license": {
+            "@id": "https://open.alberta.ca/licence"
+          }
+        }
+      ],
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/quarterly"
+      },
+      "dct:license": {
+        "@id": "https://open.alberta.ca/licence"
+      },
+      "dcat:landingPage": {
+        "@id": "https://open.alberta.ca/opendata/childcareinformation"
+      },
+      "dct:spatial": "Alberta",
+      "dct:temporal": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2025-04-01",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2026-09-30",
+          "@type": "xsd:date"
+        }
+      }
+    },
+    {
+      "@type": "dcat:Dataset",
+      "dct:identifier": "school-enrolment-2025-2026",
+      "dct:title": "Student enrolment by school and grade, 2025/2026",
+      "dct:description": "Number of students enrolled in each Alberta school in the 2025/2026 school year, by grade, as reported to the province by public, separate, francophone, charter and private school authorities. Counts only: no student-level records.",
+      "dcat:keyword": [
+        "education",
+        "enrolment",
+        "schools",
+        "grades"
+      ],
+      "dcat:theme": "Education",
+      "dct:publisher": {
+        "@type": "foaf:Agent",
+        "foaf:name": "Government of Alberta, Education and Childcare"
+      },
+      "dcat:contactPoint": {
+        "@type": "vcard:Kind",
+        "vcard:fn": "Data Office, Example Regional Data Office",
+        "vcard:hasEmail": {
+          "@id": "mailto:data-office@example.org"
+        }
+      },
+      "dct:accessRights": "open",
+      "dct:issued": {
+        "@value": "2017-04-01",
+        "@type": "xsd:date"
+      },
+      "dct:modified": {
+        "@value": "2026-10-16",
+        "@type": "xsd:date"
+      },
+      "dct:language": [
+        {
+          "@id": "http://id.loc.gov/vocabulary/iso639-1/en"
+        }
+      ],
+      "dct:provenance": {
+        "@type": "dct:ProvenanceStatement",
+        "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (ecc-school-enrolment-data-2025-2026.xlsx). `govkit download` dropped a blank row and a footnote typed into the sheet; the sample keeps every school of 12 school authorities."
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:title": "Student enrolment by school and grade, 2025/2026",
+          "dcat:downloadURL": {
+            "@id": "https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/fccf0597-1693-4f73-9def-902963fd20d1/download/ecc-school-enrolment-data-2025-2026.xlsx"
+          },
+          "dct:format": "CSV",
+          "dct:license": {
+            "@id": "https://open.alberta.ca/licence"
+          }
+        }
+      ],
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/annual"
+      },
+      "dct:license": {
+        "@id": "https://open.alberta.ca/licence"
+      },
+      "dcat:landingPage": {
+        "@id": "https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level"
+      },
+      "dct:spatial": "Alberta",
+      "dct:temporal": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2025-09-01",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2026-06-30",
+          "@type": "xsd:date"
+        }
+      }
+    },
+    {
+      "@type": "dcat:Dataset",
+      "dct:identifier": "authority-enrolment-2025-2026",
+      "dct:title": "Student enrolment by school authority and grade, 2025/2026",
+      "dct:description": "Number of students enrolled with each Alberta school authority in the 2025/2026 school year, by grade. The same counts as the school file, added up by authority. Counts only: no student-level records.",
+      "dcat:keyword": [
+        "education",
+        "enrolment",
+        "school authorities",
+        "grades"
+      ],
+      "dcat:theme": "Education",
+      "dct:publisher": {
+        "@type": "foaf:Agent",
+        "foaf:name": "Government of Alberta, Education and Childcare"
+      },
+      "dcat:contactPoint": {
+        "@type": "vcard:Kind",
+        "vcard:fn": "Data Office, Example Regional Data Office",
+        "vcard:hasEmail": {
+          "@id": "mailto:data-office@example.org"
+        }
+      },
+      "dct:accessRights": "open",
+      "dct:issued": {
+        "@value": "2017-04-01",
+        "@type": "xsd:date"
+      },
+      "dct:modified": {
+        "@value": "2026-10-16",
+        "@type": "xsd:date"
+      },
+      "dct:language": [
+        {
+          "@id": "http://id.loc.gov/vocabulary/iso639-1/en"
+        }
+      ],
+      "dct:provenance": {
+        "@type": "dct:ProvenanceStatement",
+        "rdfs:label": "Downloaded from open.alberta.ca on 2026-12-22 (ecc-authority-enrolment-data-2025-2026.xlsx). `govkit download` dropped a blank row and a footnote typed into the sheet; the sample keeps the same 12 authorities as the school sample."
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:title": "Student enrolment by school authority and grade, 2025/2026",
+          "dcat:downloadURL": {
+            "@id": "https://open.alberta.ca/dataset/ccbcf0fb-615e-44a0-b7ec-681e2ea4e1e7/resource/b0f4a68f-9233-45a7-9105-d61492fa123b/download/ecc-authority-enrolment-data-2025-2026.xlsx"
+          },
+          "dct:format": "CSV",
+          "dct:license": {
+            "@id": "https://open.alberta.ca/licence"
+          }
+        }
+      ],
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/annual"
+      },
+      "dct:license": {
+        "@id": "https://open.alberta.ca/licence"
+      },
+      "dcat:landingPage": {
+        "@id": "https://open.alberta.ca/opendata/student-enrolment-by-school-authority-and-grade-level"
+      },
+      "dct:spatial": "Alberta",
+      "dct:temporal": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2025-09-01",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2026-06-30",
+          "@type": "xsd:date"
+        }
+      }
+    },
+    {
+      "@type": "dcat:Dataset",
+      "dct:identifier": "student-services-synthetic",
+      "dct:title": "Student support services records (synthetic)",
+      "dct:description": "One row per referral of a student to a support service (learning support, counselling, nutrition, transportation and others), with the student's and guardian's contact details and the case worker's notes. Synthetic data with personal information planted in known places, for testing privacy controls.",
+      "dcat:keyword": [
+        "students",
+        "support services",
+        "referrals",
+        "synthetic"
+      ],
+      "dcat:theme": "Education",
+      "dct:publisher": {
+        "@type": "foaf:Agent",
+        "foaf:name": "Example Regional Data Office (fictional)"
+      },
+      "dcat:contactPoint": {
+        "@type": "vcard:Kind",
+        "vcard:fn": "Privacy and Records, Example Regional Data Office",
+        "vcard:hasEmail": {
+          "@id": "mailto:privacy@example.org"
+        }
+      },
+      "dct:accessRights": "restricted",
+      "dct:issued": {
+        "@value": "2024-01-15",
+        "@type": "xsd:date"
+      },
+      "dct:modified": {
+        "@value": "2026-11-30",
+        "@type": "xsd:date"
+      },
+      "dct:language": [
+        {
+          "@id": "http://id.loc.gov/vocabulary/iso639-1/en"
+        }
+      ],
+      "dct:provenance": {
+        "@type": "dct:ProvenanceStatement",
+        "rdfs:label": "Generated by `govkit synth` (seed 2026) as a stand-in for a monthly extract from a case management system, with quality problems planted in known rows."
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dct:title": "Student support services records (synthetic)",
+          "dct:format": "CSV"
+        }
+      ],
+      "dct:accrualPeriodicity": {
+        "@id": "http://purl.org/cld/freq/monthly"
+      },
+      "dct:spatial": "Alberta",
+      "dct:temporal": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2024-12-31",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2026-11-30",
+          "@type": "xsd:date"
+        }
+      }
+    }
+  ]
+}
