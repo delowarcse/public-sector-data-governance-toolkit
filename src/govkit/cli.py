@@ -360,9 +360,12 @@ def _cmd_app(args) -> int:
                            'governance-toolkit[app]"') from None  # fmt: skip
     script = Path(__file__).parent / "web" / "streamlit_app.py"
     # Streamlit listens on every network interface unless told otherwise; uploads
-    # should stay on this computer unless the user chooses an address.
+    # should stay on this computer unless the user chooses an address. It also
+    # sends usage statistics by default, and its config file is only read from
+    # the folder it starts in, so the setting goes on the command line.
     cmd = [sys.executable, "-m", "streamlit", "run", str(script), "--server.port", str(args.port),
-           "--server.address", args.address]  # fmt: skip
+           "--server.address", args.address, "--browser.gatherUsageStats", "false",
+           "--client.toolbarMode", "minimal"]  # fmt: skip
     if args.headless:
         cmd += ["--server.headless", "true"]
     return subprocess.call(cmd)

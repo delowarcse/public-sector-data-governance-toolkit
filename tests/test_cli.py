@@ -187,6 +187,8 @@ def test_app_listens_on_this_computer_by_default(monkeypatch):
     cmd = calls[0]
     assert cmd[cmd.index("--server.address") + 1] == "127.0.0.1"
     assert cmd[cmd.index("--server.headless") + 1] == "true"
+    # Whatever folder it starts in, the app sends nothing to Streamlit.
+    assert cmd[cmd.index("--browser.gatherUsageStats") + 1] == "false"
     assert main(["app", "--address", "0.0.0.0", "--port", "8600"]) == 0
     cmd = calls[1]
     assert cmd[cmd.index("--server.address") + 1] == "0.0.0.0"
