@@ -239,14 +239,20 @@ class DeidResult:
     notes: list[str] = field(default_factory=list)
 
 
-def _group_keys(df: pd.DataFrame, qis: list[str]) -> pd.Series:
-    # A missing value is a value of its own: those records still form groups.
-    return df[qis].astype(object).fillna("(missing)").astype(str).agg("|".join, axis=1)
+def group_keys(df: pd.DataFrame, columns: list[str]) -> pd.Series:
+    """One text key per row from the given columns, for counting rows that share values."""
+    # A missing value is a value of its own: those records still form groups. Joining
+    # whole columns at once is far faster than joining row by row.
+    parts = [df[c].astype(object).where(df[c].notna(), "(missing)").astype(str) for c in columns]
+    key = parts[0]
+    for part in parts[1:]:
+        key = key + "\x1f" + part
+    return key
 
 
 def _classes(df: pd.DataFrame, qis: list[str]) -> pd.Series:
     """For each row, how many rows share its quasi-identifier values."""
-    keys = _group_keys(df, qis)
+    keys = group_keys(df, qis)
     return keys.map(keys.value_counts())
 
 
@@ -343,7 +349,7 @@ def apply(
         dropped = int(small.sum()) if achieved else 0
         if achieved:
             out = out[~small].reset_index(drop=True)
-        counts = _group_keys(out, qis).value_counts() if len(out) else pd.Series(dtype=int)
+        counts = group_keys(out, qis).value_counts() if len(out) else pd.Series(dtype=int)
         heights = [levels[q] / (len(levels_for(kinds[q])) - 1) for q in plan.quasi_identifiers]
         kanon = KAnonymity(
             k=plan.k,
@@ -363,7 +369,7 @@ def apply(
     if qis and len(out):
         for f in plan.sensitive:
             name = renamed[f]
-            keys = _group_keys(out, qis)
+            keys = group_keys(out, qis)
             l_per_row = out[name].astype(str).groupby(keys).transform("nunique")
             diversity.append(Diversity(name, int(l_per_row.min()), int((l_per_row == 1).sum())))
 

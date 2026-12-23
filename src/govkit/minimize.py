@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from govkit import pii
+from govkit import deid, pii
 from govkit.metadata import DatasetMetadata
 
 
@@ -112,7 +112,7 @@ def review(df: pd.DataFrame, md: DatasetMetadata | None = None, label: str = "")
     quasi = [f.field for f in out if f.category == "quasi"]
     unique = None
     if quasi and len(df):
-        keys = df[quasi].astype(object).fillna("(missing)").astype(str).agg("|".join, axis=1)
+        keys = deid.group_keys(df, quasi)
         unique = round(float((keys.map(keys.value_counts()) == 1).mean()), 4)
     return Minimization(md.id if md else label, md.title if md else label, len(df), out, shared,
                         quasi, unique, in_text)  # fmt: skip
