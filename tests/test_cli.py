@@ -143,6 +143,8 @@ def test_init_run_and_demo(tmp_path, capsys):
     project = tmp_path / "p"
     assert main(["init", str(project)]) == 0
     assert "Created a govkit project" in capsys.readouterr().out
+    ignored = (project / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert {"outputs/", "keys/", "*.key"} <= set(ignored)
     assert main(["run", "--config", str(project / "govkit.yaml"), "--today", "2026-12-22"]) == 0
     assert "PASS: every gate passed." in capsys.readouterr().out
     config = project / "govkit.yaml"

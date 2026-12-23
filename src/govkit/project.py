@@ -32,6 +32,17 @@ def bundled(name: str) -> Path:
                             "govkit")  # fmt: skip
 
 
+# Written by init rather than shipped as a file, because packaging tools treat
+# dotfiles inconsistently.
+GITIGNORE = """# Reports quote values from the data, and a key links pseudonyms back to
+# people: keep both out of version control. Add every data file that holds
+# personal information here too.
+outputs/
+keys/
+*.key
+"""
+
+
 def init(target: str | Path) -> list[Path]:
     """A starter project: a working example to adapt, and blank templates."""
     target = Path(target)
@@ -41,6 +52,7 @@ def init(target: str | Path) -> list[Path]:
     shutil.copytree(src / "starter", target, dirs_exist_ok=True)
     shutil.copytree(src, target / "templates", ignore=shutil.ignore_patterns("starter"),
                     dirs_exist_ok=True)  # fmt: skip
+    (target / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     return sorted(p for p in target.rglob("*") if p.is_file())
 
 

@@ -34,4 +34,5 @@ The blank templates in `templates/` list every option, with comments.
 
 Keep personal information out of version control. Data files that hold it,
 `outputs/` (reports can quote values), and any `*.key` file belong only on
-the systems approved for them.
+the systems approved for them. The `.gitignore` here already leaves out
+`outputs/` and keys; add each data file that holds personal information.

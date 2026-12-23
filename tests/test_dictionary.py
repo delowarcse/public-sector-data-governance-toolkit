@@ -59,6 +59,10 @@ def test_a_draft_without_metadata(demo_dir, tmp_path):
     assert raw["contains_personal_information"] is True
     assert raw["fields"][1] == {"name": "student_id", "description": "", "type": "identifier",
                                 "personal_information": "IDENTIFIER", "purpose": ""}  # fmt: skip
+    notes = next(f for f in raw["fields"] if f["name"] == "case_notes")
+    assert "personal_information" not in notes
+    assert notes["note"].startswith("The scanner found personal information in this text (")
+    assert "PHONE" in notes["note"]
     try:
         metadata.load(path)
     except MetadataError as exc:

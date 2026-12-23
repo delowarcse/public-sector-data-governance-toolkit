@@ -230,7 +230,13 @@ def draft_metadata(d: Dictionary, data_path: str, dataset_id: str) -> str:
     fields = []
     for e in d.entries:
         item = {"name": e.field, "description": "", "type": e.type.split(" ")[0]}
-        if e.personal_information and not e.personal_information.startswith("in text"):
+        if e.personal_information.startswith("in text"):
+            # Free text can hold anything, so the kind to declare is a judgement
+            # for whoever reviews the draft; the note tells them what was seen.
+            kinds = e.personal_information.removeprefix("in text: ")
+            item["note"] = (f"The scanner found personal information in this text ({kinds}): "
+                            "mark the kind the field holds, or redact the text.")  # fmt: skip
+        elif e.personal_information:
             item["personal_information"] = e.personal_information
             item["purpose"] = ""
         fields.append(item)
