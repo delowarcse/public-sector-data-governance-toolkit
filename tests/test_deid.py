@@ -179,3 +179,10 @@ def test_mask_keeps_the_shape():
     df = pd.DataFrame({"phone": ["780-555-0199", None]})
     out, _ = deid.apply(df, deid.Plan(purpose="x", fields={"phone": "mask"}))
     assert out["phone"][0] == pii.mask("780-555-0199", "PHONE") and pd.isna(out["phone"][1])
+
+
+def test_a_key_held_in_memory_replaces_the_key_file(tmp_path):
+    plan = deid.Plan(purpose="x", key_file="nowhere.key", fields={"a": "pseudonymize"})
+    out, r = deid.apply(pd.DataFrame({"a": ["1"]}), plan, base=tmp_path, key=b"m" * 32)
+    assert out["a"][0] == deid.pseudonym("1", b"m" * 32)
+    assert any("keep the key file with the data custodian" in n for n in r.notes)

@@ -350,6 +350,21 @@ def _cmd_demo(args) -> int:
     return _report_run(project.demo(args.out))
 
 
+def _cmd_app(args) -> int:
+    import subprocess
+
+    try:
+        import streamlit  # noqa: F401
+    except ImportError:
+        raise RuntimeError('the web app needs Streamlit: pip install "public-sector-data-'
+                           'governance-toolkit[app]"') from None  # fmt: skip
+    script = Path(__file__).parent / "web" / "streamlit_app.py"
+    cmd = [sys.executable, "-m", "streamlit", "run", str(script), "--server.port", str(args.port)]
+    if args.headless:
+        cmd += ["--server.headless", "true"]
+    return subprocess.call(cmd)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="govkit", description=__doc__)
     p.add_argument("--version", action="version", version=f"govkit {__version__}")
@@ -461,6 +476,11 @@ def build_parser() -> argparse.ArgumentParser:
     dm = sub.add_parser("demo", help="lay out the demo catalogue and run everything on it")
     dm.add_argument("--out", default="govkit-demo", help="folder for the demo")
     dm.set_defaults(func=_cmd_demo)
+
+    ap = sub.add_parser("app", help="open the web app (needs the app extra)")
+    ap.add_argument("--port", type=int, default=8501)
+    ap.add_argument("--headless", action="store_true", help="do not open a browser")
+    ap.set_defaults(func=_cmd_app)
     return p
 
 

@@ -83,3 +83,26 @@ def test_write_table(tmp_path):
     assert write_table(df, tmp_path / "x" / "a.csv").read_text(encoding="utf-8") == "a\n1\n2\n"
     back = pd.read_parquet(write_table(df, tmp_path / "a.parquet"))
     assert back["a"].tolist() == ["1", "2"]
+
+
+def test_uploads_are_read_from_memory(tmp_path):
+    from io import BytesIO
+
+    from govkit.io import read_upload
+
+    t = read_upload("a.csv", "name,city\nZoe,Montr\xe9al\n".encode("cp1252"))
+    assert t.frame.iloc[0].tolist() == ["Zoe", "Montr\xe9al"] and t.encoding == "cp1252"
+    assert read_upload("a.tsv", b"x\ty\n1\t2\n").frame.columns.tolist() == ["x", "y"]
+    frame = pd.DataFrame({"code": ["007", None], "n": [1.0, 2.5]})
+    buf = BytesIO()
+    frame.to_excel(buf, index=False, sheet_name="Data")
+    t = read_upload("a.xlsx", buf.getvalue())
+    assert t.sheet == "Data" and t.frame["code"].tolist()[0] == "007"
+    buf = BytesIO()
+    frame.to_parquet(buf)
+    assert read_upload("a.parquet", buf.getvalue()).frame["n"].tolist() == ["1", "2.5"]
+    with pytest.raises(DataError, match="unsupported file type '.json'"):
+        read_upload("a.json", b"{}")
+    with pytest.raises(DataError, match="cannot read the file"):
+        read_upload("a.parquet", b"not parquet")
+    assert not list(tmp_path.iterdir())

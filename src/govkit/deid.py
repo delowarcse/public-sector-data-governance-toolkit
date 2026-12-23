@@ -256,7 +256,9 @@ def apply(
     md: DatasetMetadata | None = None,
     base: str | Path = ".",
     label: str = "",
+    key: bytes | None = None,
 ) -> tuple[pd.DataFrame, DeidResult]:
+    """Apply a plan. `key` overrides the plan's key file, for keys held only in memory."""
     base = Path(base)
     missing = [c for c in plan.fields if c not in df.columns]
     if missing:
@@ -279,7 +281,7 @@ def apply(
     work = df.reset_index(drop=True).copy()
     out = pd.DataFrame(index=work.index)
     actions, kinds, start = [], {}, {}
-    key = None
+    used_key = False
     for col in work.columns:
         fp = plan.fields.get(col) or FieldPlan(action=plan.default)
         spec = md.field(col) if md else None
@@ -293,6 +295,7 @@ def apply(
             out[name] = s
         elif fp.action == "pseudonymize":
             key = key or _key(plan, base)
+            used_key = True
             out[name] = s.map(lambda v, key=key: pseudonym(str(v), key), na_action="ignore")
             detail = "keyed HMAC-SHA256"
         elif fp.action == "mask":
@@ -390,7 +393,7 @@ def apply(
         "information written in unusual ways, so read a sample of the free text before "
         "release.",
     ]
-    if key is not None:
+    if used_key:
         notes.append(
             "Pseudonyms can be linked back to people by anyone holding the key: keep the key "
             "file with the data custodian, never with the release."

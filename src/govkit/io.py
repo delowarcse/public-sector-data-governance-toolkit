@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -79,18 +80,18 @@ def _clean_columns(columns) -> list[str]:
     return names
 
 
-def _read_csv(path: Path, sep: str) -> tuple[pd.DataFrame, str]:
+def _read_csv(source: Path | bytes, sep: str, name: str = "") -> tuple[pd.DataFrame, str]:
     # Spreadsheet exports from Windows are often cp1252 rather than UTF-8.
     for encoding in ("utf-8-sig", "cp1252"):
         try:
             df = pd.read_csv(
-                path, sep=sep, dtype=str, keep_default_na=False, na_values=[""],
-                encoding=encoding,
+                BytesIO(source) if isinstance(source, bytes) else source, sep=sep, dtype=str,
+                keep_default_na=False, na_values=[""], encoding=encoding,
             )  # fmt: skip
             return df, encoding
         except UnicodeDecodeError:
             continue
-    raise DataError(f"{path}: cannot decode the file as UTF-8 or Windows-1252 text")
+    raise DataError(f"{name or source}: cannot decode the file as UTF-8 or Windows-1252 text")
 
 
 def read_table(path: str | Path, sheet: str | None = None, table: str | None = None) -> Table:
@@ -127,6 +128,32 @@ def read_table(path: str | Path, sheet: str | None = None, table: str | None = N
     df.columns = _clean_columns(df.columns)
     df = df.astype(object).where(df.notna(), np.nan)
     return Table(frame=df, path=path, sheet=sheet, table=table, encoding=encoding)
+
+
+def read_upload(name: str, data: bytes, sheet: str | None = None) -> Table:
+    """Read a table from memory, such as a file uploaded to the web app, without saving it."""
+    suffix = Path(name).suffix.lower()
+    encoding = None
+    try:
+        if suffix in CSV_SUFFIXES + TSV_SUFFIXES:
+            df, encoding = _read_csv(data, "\t" if suffix in TSV_SUFFIXES else ",", name)
+        elif suffix in EXCEL_SUFFIXES:
+            book = pd.ExcelFile(BytesIO(data))
+            sheet = sheet or book.sheet_names[0]
+            df = pd.read_excel(book, sheet_name=sheet, dtype=str, keep_default_na=False,
+                               na_values=[""])  # fmt: skip
+        elif suffix in PARQUET_SUFFIXES:
+            df = _as_text(pd.read_parquet(BytesIO(data)))
+        else:
+            raise DataError(f"{name}: unsupported file type '{suffix}'. Use CSV, TSV, Excel or "
+                            "Parquet")  # fmt: skip
+    except DataError:
+        raise
+    except Exception as exc:
+        raise DataError(f"{name}: cannot read the file: {exc}") from exc
+    df.columns = _clean_columns(df.columns)
+    df = df.astype(object).where(df.notna(), np.nan)
+    return Table(frame=df, path=Path(name), sheet=sheet, encoding=encoding)
 
 
 def _read_database(path: Path, suffix: str, table: str | None) -> pd.DataFrame:

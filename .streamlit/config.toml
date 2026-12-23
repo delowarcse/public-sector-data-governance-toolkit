@@ -1,0 +1,6 @@
+[client]
+# Show only the app's own menu, not the developer tools.
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
