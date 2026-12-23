@@ -189,3 +189,16 @@ def test_places_and_organizations_are_not_people():
     for text in ["Ecole La Prairie", "Lac La Biche Outreach", "Iron Ridge Junior Campus",
                  "Winnifred Hutterite Colony", "Head Start, St. Angela Site"]:  # fmt: skip
         assert not [m for m in pii.find_in_text(text) if m.pii_type == "PERSON_NAME"], text
+
+
+def test_clear_cache_makes_the_next_scan_read_the_table_again(monkeypatch):
+    df = pd.DataFrame({"notes": ["Call Jane Doe at 780-555-0101"]})
+    calls = []
+    real = pii._scan
+    monkeypatch.setattr(pii, "_scan", lambda frame: calls.append(1) or real(frame))
+    pii.clear_cache()
+    pii.scan_frame(df)
+    pii.scan_frame(df)
+    pii.clear_cache()
+    pii.scan_frame(df)
+    assert len(calls) == 2

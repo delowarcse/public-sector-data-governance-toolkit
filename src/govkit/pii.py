@@ -265,9 +265,7 @@ def _names(text: str) -> list[Match]:
             and _next_word(text, end) not in NOT_SURNAMES
             and not _org_follows(text, end)
         ):
-            out.append(
-                Match("PERSON_NAME", start, end, text[start:end], "first name and surname")
-            )
+            out.append(Match("PERSON_NAME", start, end, text[start:end], "first name and surname"))
     return out
 
 
@@ -564,6 +562,11 @@ def _fingerprint(df: pd.DataFrame) -> str | None:
     h.update(df.isna().to_numpy().tobytes())
     h.update(repr([str(c) for c in df.columns]).encode("utf-8"))
     return h.hexdigest()
+
+
+def clear_cache() -> None:
+    """Forget earlier scans, so the next scan reads every table again (for timing them)."""
+    _SCANS.clear()
 
 
 def scan_frame(

@@ -35,11 +35,11 @@ The three open datasets describe schools, school authorities and licensed child 
 
 | Dataset | Rows | Filled cells | Columns flagged | Flagged cells | Share | Items flagged in text | Flagged after review |
 |---|---|---|---|---|---|---|---|
-| school_enrolment (full file) | 2,337 | 46,740 | none | 28 | 0.06% | 28 | 0 |
+| school_enrolment (full file) | 2,337 | 46,740 | none | 19 | 0.04% | 19 | 0 |
 | authority_enrolment (full file) | 319 | 5,742 | none | 0 | 0.00% | 0 | 0 |
 | child_care (full file) | 17,112 | 261,845 | Program_Address (STREET_ADDRESS), Postal_Code (POSTAL_CODE), Phone_Number (PHONE) | 51,336 | 19.61% | 0 | 0 |
 
-The flags in the school file are school names that contain a person's name, such as "Aboriginal Head Start - St. Francis Site"; "Alix (Mirror and Alix Central)"; "Bear Canyon Hutterite Colony"; "Ben Calf Robe - St. Clare Catholic Elementary/Junior High School". The child care columns are the business addresses, postal codes and phone numbers of licensed programs: the right kind of value, but not about a person. The scanner's rules for organization names (a capitalized name followed by School, Centre, Society and similar words is not a person) were tuned while looking at these files, so the rates above are optimistic for other data.
+The flags in the school file are school names that contain a person's name, such as "Ben Calf Robe - St. Clare Catholic Elementary/Junior High School"; "Bishop Lloyd"; "Dr Karl A Clark Elementary"; "Dr. Gerald B. Probe Elementary School". The child care columns are the business addresses, postal codes and phone numbers of licensed programs: the right kind of value, but not about a person. The scanner's rules for organization names (a capitalized name followed by School, Centre, Society and similar words is not a person) were tuned while looking at these files, so the rates above are optimistic for other data.
 
 ## Metadata
 
@@ -103,7 +103,7 @@ On Intel64 Family 6 Model 94 Stepping 3, GenuineIntel, Windows 10, Python 3.12.7
 
 | Task | Time |
 |---|---|
-| Scan 50,000 synthetic records (25 columns, with notes) | 12.3 s |
-| Quality rules on the same 50,000 records | 1.2 s |
-| De-identify the same 50,000 records | 8.8 s |
-| Scan the child care full file (17,112 rows) | 2.6 s |
+| Scan 50,000 synthetic records (25 columns, with notes) | 10.9 s |
+| Quality rules on the same 50,000 records | 1.1 s |
+| De-identify the same 50,000 records | 7.2 s |
+| Scan the child care full file (17,112 rows) | 2.2 s |

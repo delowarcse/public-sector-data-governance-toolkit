@@ -213,6 +213,7 @@ def performance(demo: Path) -> list[str]:
              "Timings vary by computer; they show the scale, not a benchmark.", ""]  # fmt: skip
     rows = []
     big, _ = synth.generate(rows=50_000, seed=2026)
+    pii.clear_cache()  # time a fresh scan, not one kept from the tables above
     t = time.perf_counter()
     pii.scan_frame(big, "big")
     rows.append(["Scan 50,000 synthetic records (25 columns, with notes)",
@@ -227,6 +228,7 @@ def performance(demo: Path) -> list[str]:
     rows.append(["De-identify the same 50,000 records", f"{time.perf_counter() - t:.1f} s"])
     path, kind = _open_file("child_care")
     df = read_table(path).frame
+    pii.clear_cache()  # time a fresh scan, not one kept from the tables above
     t = time.perf_counter()
     pii.scan_frame(df, path.name)
     rows.append([f"Scan the child care {kind} ({len(df):,} rows)",
