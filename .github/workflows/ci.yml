@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check src tests scripts app
+      - run: ruff format --check src tests scripts app
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest --cov=govkit --cov-report=term-missing --cov-fail-under=80
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: govkit demo
+      # Only the catalogue: the other reports quote values from the synthetic records.
+      - uses: actions/upload-artifact@v5
+        with:
+          name: demo-catalogue
+          path: govkit-demo/outputs/catalogue
+
+  action:
+    # The repository is also a GitHub Action: run it on the starter project.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: govkit
+        uses: ./
+        with:
+          config: templates/starter/govkit.yaml
+          upload: "false"
+      - run: test "${{ steps.govkit.outputs.ok }}" = "true"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[docs]"
+      - run: govkit demo
+      - run: cp -r govkit-demo/outputs/catalogue docs/catalogue
+      - run: mkdocs build --strict
+
+  docker:
+    # Build the image the README describes, then run every check inside it as
+    # its unprivileged user, writing to a folder that user can write to.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t govkit .
+      - run: docker run --rm govkit govkit --version
+      - run: docker run --rm govkit govkit demo --out /tmp/govkit-demo
