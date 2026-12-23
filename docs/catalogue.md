@@ -2,7 +2,7 @@
 
 `govkit run` ends by building a catalogue: a small static website with one page per dataset, generated from the metadata files and the results of every check. It needs no server or database. Copy the folder to any web server, a shared drive or GitHub Pages, and it works.
 
-**[Browse the demo catalogue](catalogue/index.html)**
+**[Browse the demo catalogue](demo-catalogue/index.html)**
 
 ![The catalogue's front page](img/catalogue-index.png)
 

@@ -33,9 +33,9 @@ notebooks:  ## re-run the data literacy notebooks
 
 docs:  ## the documentation site, with the demo catalogue it links to
 	govkit demo
-	rm -rf docs/catalogue
-	cp -r govkit-demo/outputs/catalogue docs/catalogue
+	rm -rf docs/demo-catalogue
+	cp -r govkit-demo/outputs/catalogue docs/demo-catalogue
 	mkdocs build --strict
 
 clean:
-	rm -rf outputs site govkit-demo docs/catalogue .pytest_cache .ruff_cache .coverage htmlcov
+	rm -rf outputs site govkit-demo docs/demo-catalogue .pytest_cache .ruff_cache .coverage htmlcov

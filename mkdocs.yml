@@ -30,9 +30,9 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.superfences
 
-# docs/catalogue/ is the demo catalogue, copied in by the docs workflow
+# docs/demo-catalogue/ is the demo catalogue, copied in by the docs workflow
 # (govkit demo, then a copy of govkit-demo/outputs/catalogue); it is served
-# as static pages.
+# as static pages. Not docs/catalogue/: catalogue.md is built to the same place.
 nav:
   - Home: index.md
   - Getting started: getting-started.md

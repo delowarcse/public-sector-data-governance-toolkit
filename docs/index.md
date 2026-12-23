@@ -4,7 +4,7 @@ Data governance policies often live in documents that nobody checks against the 
 
 It is written for small and mid-sized public bodies, school divisions, municipalities and nonprofits that need practical governance without a commercial catalogue tool, and for the data stewards and privacy offices who work with them.
 
-**[Browse the demo catalogue](catalogue/index.html)**: four datasets, three open and one synthetic, with every check run on them.
+**[Browse the demo catalogue](demo-catalogue/index.html)**: four datasets, three open and one synthetic, with every check run on them.
 
 ## What it does
 

@@ -21,5 +21,5 @@ jobs:
       - run: pip install -e ".[docs]"
       # The site includes the demo catalogue, built from the code being published.
       - run: govkit demo
-      - run: cp -r govkit-demo/outputs/catalogue docs/catalogue
+      - run: cp -r govkit-demo/outputs/catalogue docs/demo-catalogue
       - run: mkdocs gh-deploy --force --strict

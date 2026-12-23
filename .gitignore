@@ -26,7 +26,7 @@ outputs/
 govkit-demo/
 site/
 # The docs build copies the demo catalogue here
-docs/catalogue/
+docs/demo-catalogue/
 # govkit init writes a starter project here when trying the tool out
 /my-catalogue/
 .env

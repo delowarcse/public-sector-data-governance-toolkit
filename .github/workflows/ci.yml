@@ -73,7 +73,7 @@ jobs:
           cache: pip
       - run: pip install -e ".[docs]"
       - run: govkit demo
-      - run: cp -r govkit-demo/outputs/catalogue docs/catalogue
+      - run: cp -r govkit-demo/outputs/catalogue docs/demo-catalogue
       - run: mkdocs build --strict
 
   docker:
