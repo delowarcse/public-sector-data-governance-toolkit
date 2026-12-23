@@ -159,6 +159,9 @@ def test_rule_file_errors(tmp_path):
         quality.load_rules(write([{**base, "check": "not_null", "column": "a"}] * 2))
     with pytest.raises(RulesError, match="between rule needs min or max"):
         quality.load_rules(write([{**base, "check": "between", "column": "a"}]))
+    # A list item that is not a mapping gets a message, not a traceback.
+    with pytest.raises(RulesError, match=r"rules\[0\]: should hold key: value lines"):
+        quality.load_rules(write(["not_null on a"]))
     path.write_text("rules: [unclosed", encoding="utf-8")
     with pytest.raises(RulesError, match="not valid YAML"):
         quality.load_rules(path)

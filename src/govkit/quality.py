@@ -124,13 +124,7 @@ def load_rules(path: str | Path) -> RuleFile:
     try:
         rf = RuleFile.model_validate(raw)
     except ValidationError as exc:
-        lines = []
-        for e in exc.errors():
-            where = _where(e["loc"])
-            if e["loc"][:1] == ("rules",) and len(e["loc"]) > 1:
-                rid = (raw.get("rules") or [{}])[e["loc"][1]].get("id", "")
-                where += f" ({rid})" if rid else ""
-            lines.append(f"  {where}: {_friendly(e)}")
+        lines = [f"  {_where(e['loc'], raw)}: {_friendly(e)}" for e in exc.errors()]
         raise RulesError(f"{path} has rules that cannot be run:\n" + "\n".join(lines)) from None
     ids = [r.id for r in rf.rules]
     twice = sorted({i for i in ids if ids.count(i) > 1})

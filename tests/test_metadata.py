@@ -64,6 +64,8 @@ def test_messages_name_the_problem(tmp_path, child_care):
     data["modified"] = "last week"
     data["id"] = "Child Care"
     data["fields"][7]["allowed_values"] = [True, False]
+    data["contact"]["name"] = {"first": "Data", "last": "Office"}
+    data["keywords"] = "child care"
     path = tmp_path / "bad.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     with pytest.raises(MetadataError) as exc:
@@ -73,9 +75,12 @@ def test_messages_name_the_problem(tmp_path, child_care):
     assert problems["clasification"].startswith("is not part of the standard")
     assert problems["access"] == "must be one of: open, restricted or internal"
     assert problems["contact.email"] == "is not an e-mail address"
+    assert problems["keywords"] == "should be a list: [a, b], or one '- item' per line"
+    assert problems["contact.name"] == "should be a single piece of text"
     assert problems["modified"] == "is not a date: write it as YYYY-MM-DD"
     assert problems["id"].startswith("must be lower-case letters")
-    assert "quote values such as 'TRUE'" in problems["fields[7].allowed_values"]
+    # The location names the field, not only its position in the list.
+    assert "quote values such as 'TRUE'" in problems["fields[7].allowed_values (Day_Care)"]
     v = metadata.validate(path, today=TODAY)
     assert {c.code for c in v.checks} == {"M001"} and not v.ok
 

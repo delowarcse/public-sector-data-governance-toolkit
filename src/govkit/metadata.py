@@ -193,10 +193,23 @@ class MetadataError(ValueError):
         super().__init__(f"{path} does not follow the metadata standard:\n{lines}")
 
 
-def _where(loc: tuple) -> str:
+# Lists whose items have a name, and the key that holds it.
+NAMED_LISTS = {"fields": "name", "rules": "id"}
+
+
+def _where(loc: tuple, raw: object = None) -> str:
     out = ""
     for part in loc:
         out += f"[{part}]" if isinstance(part, int) else (f".{part}" if out else str(part))
+    # A position such as fields[17] means little in a file with dozens of items;
+    # the item's name finds it.
+    if len(loc) > 1 and loc[0] in NAMED_LISTS and isinstance(loc[1], int):
+        try:
+            name = raw[loc[0]][loc[1]].get(NAMED_LISTS[loc[0]])
+        except (TypeError, KeyError, IndexError, AttributeError):
+            name = None
+        if name:
+            out += f" ({name})"
     return out
 
 
@@ -218,6 +231,18 @@ def _friendly(err: dict) -> str:
         return "is empty: fill it in"
     if kind == "too_short":
         return "needs at least one entry"
+    if kind in ("model_type", "dict_type", "model_attributes_type"):
+        return "should hold key: value lines, not a single value"
+    if kind == "list_type":
+        return "should be a list: [a, b], or one '- item' per line"
+    if kind == "string_type":
+        return "should be a single piece of text"
+    if kind in ("int_type", "int_parsing", "int_from_float"):
+        return "should be a whole number"
+    if kind in ("float_type", "float_parsing"):
+        return "should be a number"
+    if kind in ("bool_type", "bool_parsing"):
+        return "should be true or false"
     return err["msg"].removeprefix("Value error, ")
 
 
@@ -237,7 +262,7 @@ def load(path: str | Path) -> DatasetMetadata:
     try:
         return DatasetMetadata.model_validate(raw)
     except ValidationError as exc:
-        problems = [(_where(e["loc"]), _friendly(e)) for e in exc.errors()]
+        problems = [(_where(e["loc"], raw), _friendly(e)) for e in exc.errors()]
         raise MetadataError(path, problems) from None
 
 
